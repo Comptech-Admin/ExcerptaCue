@@ -24,6 +24,7 @@ Versioning: [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 - Clearer format choices: tick boxes choose what to export, and a separate View As list changes only the preview.
 - Packaging: a standalone Windows app with FFmpeg inside, the licenses of everything it includes, and a setup file that installs without an administrator password.
 - ADR-0004: how the app is packaged (proposed).
+- The packaged app includes the LGPL-3.0 build of FFmpeg 9.1, which makes it much smaller.
 
 ## [0.0.0] - 2026-12-24
 

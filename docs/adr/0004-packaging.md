@@ -13,10 +13,10 @@ ADR-0001 chose PyInstaller with FFmpeg bundled. The app must install easily on a
 - **A folder of files, not one large .exe.** A single file would unpack itself at every start, which is slow.
 - **Inno Setup makes the setup file.** It installs for the current user only, with no administrator password.
 - **The licenses of everything included ship with the app**, in `_internal/licenses`.
+- **FFmpeg is the LGPL-3.0 shared build of 9.1** from the FFmpeg-Builds project (formerly BtbN), which ffmpeg.org links to. `build.py` pins the exact file and checks its SHA-256 fingerprint. It replaced a GPL-3.0 build that was almost three times larger. Subtitle output from both was compared.
 
 ## Open questions
 
-- **Which FFmpeg to ship.** The build used now is licensed under GPL-3.0 and is about 460 MB of the 476 MB app. A smaller LGPL build would cut the size and ease the license terms. `build.py --ffmpeg FOLDER` accepts any build.
 - **Code signing.** Without a certificate, Windows warns people the first time they run the setup file.
 
 ## Consequences

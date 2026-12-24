@@ -37,7 +37,7 @@ Open it from the project folder:
 .\.venv\Scripts\python packaging\build.py
 ```
 
-This makes a standalone app in `dist\ExcerptaCue`, with FFmpeg inside. If [Inno Setup](https://jrsoftware.org/isinfo.php) is installed, it also makes the setup file.
+This makes a standalone app in `dist\ExcerptaCue`, with FFmpeg inside. The first run downloads the pinned FFmpeg build (83 MB) into `vendor\`. If [Inno Setup](https://jrsoftware.org/isinfo.php) is installed, it also makes the setup file.
 
 ## Scope (v1)
 

@@ -13,6 +13,7 @@ datas = [
     (str(work / "licenses"), "licenses"),
 ]
 binaries = [(str(ffmpeg / f"{name}.exe"), "ffmpeg") for name in ("ffmpeg", "ffprobe")]
+binaries += [(str(dll), "ffmpeg") for dll in ffmpeg.glob("*.dll")]
 unused = ["tkinter", "PIL", "pytest", "httpx", "numpy"]
 
 gui = Analysis(
@@ -22,6 +23,9 @@ gui = Analysis(
     binaries=binaries,
     excludes=unused,
 )
+# PyInstaller also copies FFmpeg's DLLs to the top folder. Only the ones beside ffmpeg.exe are used.
+ffmpeg_dlls = {dll.name for dll in ffmpeg.glob("*.dll")}
+gui.binaries = [entry for entry in gui.binaries if entry[0] not in ffmpeg_dlls]
 cli = Analysis([str(root / "packaging" / "launch_cli.py")], pathex=[str(root / "src")], excludes=unused)
 
 options = {

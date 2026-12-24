@@ -2,34 +2,53 @@
 
     python packaging/build.py [--ffmpeg FOLDER]
 
-Results go to dist/. FOLDER holds ffmpeg.exe and ffprobe.exe; the installed copy is the default.
+Results go to dist/. FOLDER holds ffmpeg.exe, ffprobe.exe, and any DLLs they need. Without it,
+the pinned LGPL build below is used, and downloaded the first time.
 """
 
 import argparse
+import hashlib
 import importlib.metadata as metadata
 import os
 import re
 import shutil
 import subprocess
 import sys
+import urllib.request
+import zipfile
 from pathlib import Path
 
 import make_icon
 from packaging.requirements import Requirement
 
 from excerptacue import resources
-from excerptacue.ffmpeg import find_tool
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "build"
 DIST = ROOT / "dist"
 LICENSES = WORK / "licenses"
 
+# A month-end build, because the project deletes its daily builds after about two weeks.
+FFMPEG_NAME = "ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-shared-9.1"
+FFMPEG_URL = (
+    "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/"
+    f"autobuild-2026-11-30-12-45/{FFMPEG_NAME}.zip"
+)
+FFMPEG_SHA256 = "6a8af335105d39a89a4314b03d913e5e2d37a54301ba3c88e9d4a02b04fdced7"
+FFMPEG_NOTICE = f"""ExcerptaCue includes FFmpeg, unmodified, under the GNU LGPL version 3.
+FFmpeg is a separate program in the "ffmpeg" folder, and you may replace it with your own build.
+
+Build:         {FFMPEG_NAME}
+Downloaded:    {FFMPEG_URL}
+FFmpeg source: https://github.com/FFmpeg/FFmpeg/commit/b19b76de55
+Build scripts: https://github.com/FFmpeg-Builds/FFmpeg-Builds
+"""
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build ExcerptaCue for Windows.")
-    parser.add_argument("--ffmpeg", type=Path, default=Path(find_tool("ffmpeg")).resolve().parent)
-    ffmpeg = parser.parse_args().ffmpeg.resolve()
+    parser.add_argument("--ffmpeg", type=Path)
+    ffmpeg = (parser.parse_args().ffmpeg or fetch_ffmpeg()).resolve()
 
     version = resources.app_version()
     numbers = re.match(r"(\d+)\.(\d+)\.(\d+)", version)
@@ -67,6 +86,23 @@ def main() -> None:
     print(f"Installer: {DIST / f'ExcerptaCue-{version}-Setup.exe'}")
 
 
+def fetch_ffmpeg() -> Path:
+    """The pinned FFmpeg build, downloaded and checked the first time."""
+    folder = ROOT / "vendor" / FFMPEG_NAME
+    if not folder.is_dir():
+        folder.parent.mkdir(exist_ok=True)
+        archive = folder.with_suffix(".zip")
+        print(f"Downloading {FFMPEG_URL}")
+        urllib.request.urlretrieve(FFMPEG_URL, archive)
+        if hashlib.sha256(archive.read_bytes()).hexdigest() != FFMPEG_SHA256:
+            archive.unlink()
+            sys.exit("The FFmpeg download does not match its fingerprint, so it was deleted.")
+        with zipfile.ZipFile(archive) as files:
+            files.extractall(folder.parent)
+        archive.unlink()
+    return folder / "bin"
+
+
 def find_inno_setup() -> str | None:
     folders = [
         Path(os.environ[name]) / sub
@@ -100,11 +136,15 @@ def collect_licenses(ffmpeg: Path) -> None:
     shutil.rmtree(LICENSES, ignore_errors=True)
     LICENSES.mkdir(parents=True)
 
-    ffmpeg_license = next((p for p in (ffmpeg.parent, ffmpeg) if (p / "LICENSE").is_file()), None)
+    ffmpeg_license = next((p for p in (ffmpeg.parent, ffmpeg) if list(p.glob("LICENSE*"))), None)
     if not ffmpeg_license:
         sys.exit(f"No LICENSE file next to FFmpeg in {ffmpeg}. It must ship with the app.")
-    shutil.copy(ffmpeg_license / "LICENSE", LICENSES / "FFmpeg.txt")
-    for readme in ffmpeg_license.glob("README*"):  # says how it was built and where its source is
+    shutil.copy(next(ffmpeg_license.glob("LICENSE*")), LICENSES / "FFmpeg.txt")
+    if ffmpeg_license.name == FFMPEG_NAME:
+        (LICENSES / "FFmpeg-notice.txt").write_text(FFMPEG_NOTICE, "utf-8")
+        # The LGPL adds to the GPL, so its text has to come along too.
+        shutil.copy(ROOT / "packaging" / "GPL-3.0.txt", LICENSES / "FFmpeg-GPL-3.0.txt")
+    for readme in ffmpeg_license.glob("README*"):
         shutil.copy(readme, LICENSES / "FFmpeg-build.txt")
     shutil.copy(ROOT / "frontend" / "src" / "fonts" / "OFL.txt", LICENSES / "Figtree.txt")
     shutil.copy(Path(sys.base_prefix) / "LICENSE.txt", LICENSES / "Python.txt")
