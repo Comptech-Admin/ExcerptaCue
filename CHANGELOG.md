@@ -21,6 +21,7 @@ Versioning: [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 - In-app help that matches the running version.
 - ADR-0003: how the window works (proposed).
 - App icon.
+- Clearer format choices: tick boxes choose what to export, and a separate View As list changes only the preview.
 - Packaging: a standalone Windows app with FFmpeg inside, the licenses of everything it includes, and a setup file that installs without an administrator password.
 - ADR-0004: how the app is packaged (proposed).
 

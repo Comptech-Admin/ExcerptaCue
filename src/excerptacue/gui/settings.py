@@ -14,7 +14,7 @@ class Settings(BaseModel):
     overwrite: bool = False
     recursive: bool = True
     formats: list[str] = ["txt", "md"]
-    out_dir: str | None = None  # None saves beside each video
+    out_dir: str | None = None  # None saves in each video's own folder
 
     @field_validator("formats")
     @classmethod

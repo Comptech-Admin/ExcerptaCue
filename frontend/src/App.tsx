@@ -21,6 +21,7 @@ export function App() {
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [choice, setChoice] = useState<Choice>("main");
   const [shown, setShown] = useState<string | null>(null);
+  const [view, setView] = useState("txt");
   const [reading, setReading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [job, setJob] = useState<Job>(IDLE);
@@ -34,6 +35,7 @@ export function App() {
       setVersion(start.version);
       setFormats(start.formats);
       setSettings(start.settings);
+      setView(start.settings.formats[0] ?? "txt");
     }, say);
   }, [say]);
 
@@ -61,6 +63,14 @@ export function App() {
     const next = { ...settings, ...update };
     setSettings(next);
     api.saveSettings(next).catch(say);
+  }
+
+  function pickFormat(key: string, on: boolean) {
+    if (!settings) return;
+    change({ formats: on ? [...settings.formats, key] : settings.formats.filter((other) => other !== key) });
+    setJob(IDLE);
+    // Ticking a format shows it. The preview itself never changes what is ticked.
+    if (on) setView(key);
   }
 
   function tickMatching(list: Video[], next: Choice) {
@@ -227,7 +237,7 @@ export function App() {
                 onTick={tick}
                 onShow={setShown}
               />
-              <Preview videos={videos} shown={shown} formats={formats} chosen={settings.formats} onSay={say} />
+              <Preview videos={videos} shown={shown} formats={formats} view={view} exported={settings.formats.includes(view)} onView={setView} onSay={say} />
             </section>
             <ExportBar
               formats={formats}
@@ -238,6 +248,7 @@ export function App() {
                 change(update);
                 setJob(IDLE);
               }}
+              onFormat={pickFormat}
               onChooseFolder={() =>
                 api.choose("output").then(([folder]) => {
                   if (folder) change({ out_dir: folder });

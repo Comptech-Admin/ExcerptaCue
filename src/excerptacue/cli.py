@@ -36,7 +36,7 @@ def _parser() -> argparse.ArgumentParser:
     export_command.add_argument(
         "-l", "--lang", action="append", default=[], help="language code such as eng; repeatable"
     )
-    export_command.add_argument("-o", "--out", type=Path, help="output folder (default: beside video)")
+    export_command.add_argument("-o", "--out", type=Path, help="output folder (default: same folder as the video)")
     export_command.add_argument(
         "-r", "--recursive", action="store_true", help="include subfolders"
     )

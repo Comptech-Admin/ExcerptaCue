@@ -6,12 +6,13 @@ type Props = {
   videos: Video[];
   shown: string | null;
   formats: Format[];
-  chosen: string[];
+  view: string;
+  exported: boolean;
+  onView: (format: string) => void;
   onSay: (message: unknown) => void;
 };
 
-export function Preview({ videos, shown, formats, chosen, onSay }: Props) {
-  const [tab, setTab] = useState("txt");
+export function Preview({ videos, shown, formats, view, exported, onView, onSay }: Props) {
   const [loaded, setLoaded] = useState<{ id: string; text?: TrackText; error?: string } | null>(null);
 
   const found = videos
@@ -32,24 +33,21 @@ export function Preview({ videos, shown, formats, chosen, onSay }: Props) {
     return () => stop.abort();
   }, [shown, path, number]);
 
-  const tabs = formats.filter((format) => chosen.includes(format.key));
-  const active = tabs.find((format) => format.key === tab) ?? tabs[0];
   const current = loaded?.id === shown ? loaded : null;
-  const text = active && current?.text?.texts[active.key];
+  const text = current?.text?.texts[view];
 
   let body: string;
   if (!found) body = "Pick a track to see its text.";
-  else if (!active) body = "Choose a format below to see a preview.";
   else if (!current) body = "Reading…";
   else body = text ?? current.error ?? "This track is empty.";
 
   function copy() {
-    if (!active || !path || number === undefined) return;
+    if (!path || number === undefined) return;
     // The preview can be shortened, so copying always fetches the whole track. Passing a
     // promise keeps the browser's permission to copy alive while a long video is read.
     const whole = api.text(path, number, false).then(({ texts }) => {
-      if (!texts[active.key]) throw new Error("This track is empty.");
-      return new Blob([texts[active.key]], { type: "text/plain" });
+      if (!texts[view]) throw new Error("This track is empty.");
+      return new Blob([texts[view]], { type: "text/plain" });
     });
     onSay("Copying…");
     navigator.clipboard
@@ -66,20 +64,18 @@ export function Preview({ videos, shown, formats, chosen, onSay }: Props) {
           Copy Text
         </button>
       </header>
-      {tabs.length > 0 && (
-        <div className="tabs">
-          {tabs.map((format) => (
-            <button
-              key={format.key}
-              className={format === active ? "active" : ""}
-              aria-pressed={format === active}
-              onClick={() => setTab(format.key)}
-            >
+      <div className="batch">
+        <label htmlFor="view">View As</label>
+        <select id="view" value={view} onChange={(event) => onView(event.target.value)}>
+          {formats.map((format) => (
+            <option key={format.key} value={format.key}>
               {format.label}
-            </button>
+            </option>
           ))}
-        </div>
-      )}
+        </select>
+        <span className="pill">{exported ? "Will Be Exported" : "Preview Only"}</span>
+        {found && <span className="note">{found.video.name}</span>}
+      </div>
       <div className="scroll" tabIndex={0} aria-label="Preview text">
         <pre className={text ? "" : "muted"}>{body}</pre>
         {text && current?.text?.shortened && (

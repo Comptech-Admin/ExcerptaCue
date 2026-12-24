@@ -12,15 +12,17 @@ It needs Windows 11. To remove it, use Settings, Apps, Installed Apps.
 
 1. **Drop videos or a folder** onto the window, or use Choose Videos or Choose Folder.
 2. **Check the tracks.** The main track of each video is ticked for you.
-3. **Choose formats** at the bottom. See [Output formats](formats.md).
+3. **Tick formats** under Export As. See [Output formats](formats.md).
 4. Press **Export**. The button shows how many files you will get.
 
-Files save beside each video. To collect them in one place, set Save To to a folder.
+Files save in the same folder as each video. To collect them in one place, set Save To to a folder.
 
 ## Look before you export
 
 - Click a track's name to see its text on the right.
-- Use the tabs above the text to see it in each format you chose.
+- Use **View As** to see it in any format. This only changes the preview, never what you export.
+- The label next to it says whether that format **Will Be Exported** or is **Preview Only**.
+- The line beside the Export button lists exactly what you are about to export.
 - Videos longer than 5 minutes show only the first 5 minutes. Exports always include everything.
 
 ## Copy text for an AI chat

@@ -20,7 +20,7 @@ UninstallDisplayIcon={app}\ExcerptaCue.exe
 WizardStyle=modern
 ; ffmpeg.exe and ffprobe.exe are nearly identical. A dictionary larger than one of
 ; them lets the second one compress to almost nothing.
-Compression=lzma2/max
+Compression=lzma2/fast
 LZMADictionarySize=524288
 LZMAUseSeparateProcess=yes
 SolidCompression=yes

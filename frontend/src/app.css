@@ -32,7 +32,7 @@ main { max-width: none; height: 100%; min-height: 0; padding: 24px 28px; display
 .batch { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: 13px; }
 .batch label, .save label { margin: 0; }
 .batch select { width: 230px; padding: 5px 10px; }
-.batch .note { color: var(--muted); flex: 1 0 100%; }
+.batch .note { color: var(--muted); flex: 1 0 100%; overflow-wrap: anywhere; }
 
 .video { padding: 14px 18px; border-bottom: 1px solid var(--line); }
 .video:last-child { border-bottom: 0; }
@@ -48,21 +48,19 @@ main { max-width: none; height: 100%; min-height: 0; padding: 24px 28px; display
 .track .pick:disabled { color: var(--muted); opacity: 1; }
 .track .pill { flex: none; }
 
-.preview .tabs { margin: 0; padding: 12px 18px 0; }
-.preview .tabs button { padding: 4px 12px; font-size: 13px; }
 .preview pre { margin: 0; padding: 14px 18px 18px; font: inherit; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .preview .more { margin: 0; padding: 0 18px 18px; }
 
 /* Export */
 .options { display: flex; align-items: flex-end; gap: 14px 24px; flex-wrap: wrap; padding: 14px 18px; }
 .options .title { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.chip { border-radius: 99px; padding: 5px 12px; font-size: 13px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
-.chip:hover { background: var(--panel2); }
-.chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.options h2 { flex: 1 0 100%; margin: 0; }
+.formats { display: flex; gap: 6px 16px; flex-wrap: wrap; }
+.format { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 0; font-size: 14px; color: var(--text); cursor: pointer; }
+.save .summary { flex: 1; min-width: 0; text-align: right; color: var(--muted); font-size: 13px; }
 .save { flex: 1 0 100%; display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .save select { width: auto; min-width: 200px; max-width: 380px; text-overflow: ellipsis; }
-.save .go { margin-left: auto; min-width: 150px; text-align: center; }
+.save .go { min-width: 150px; text-align: center; }
 .done { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .done span { flex: 1; min-width: 220px; }
 

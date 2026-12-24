@@ -25,7 +25,7 @@ Each line shows the track number, language, kind, and type:
 .\excerptacue-cli export "D:\Videos\talk.mkv" --format txt,srt
 ```
 
-This saves every text track beside the video, for example `talk.eng.txt`.
+This saves every text track in the same folder as the video, for example `talk.eng.txt`.
 
 | Option | What it does |
 |---|---|

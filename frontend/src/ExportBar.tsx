@@ -16,38 +16,39 @@ type Props = {
   trackCount: number;
   busy: boolean;
   onChange: (update: Partial<Settings>) => void;
+  onFormat: (format: string, on: boolean) => void;
   onChooseFolder: () => void;
   onExport: () => void;
   onCancel: () => void;
 };
 
-export function ExportBar({ formats, settings, trackCount, busy, onChange, onChooseFolder, onExport, onCancel }: Props) {
+export function ExportBar({ formats, settings, trackCount, busy, onChange, onFormat, onChooseFolder, onExport, onCancel }: Props) {
   const files = trackCount * settings.formats.length;
-  const toggle = (key: string) =>
-    onChange({
-      formats: formats
-        .map((format) => format.key)
-        .filter((other) => (other === key) !== settings.formats.includes(other)),
-    });
+  const chosen = formats.filter((format) => settings.formats.includes(format.key));
+  const summary =
+    trackCount && chosen.length
+      ? `${plural(trackCount, "track")} as ${chosen.map((format) => format.label).join(", ")}`
+      : "";
 
   return (
     <section className="card options">
+      <h2>Export As</h2>
       {groups.map(([group, title]) => (
         <div key={group}>
           <div className="title">{title}</div>
-          <div className="chips">
+          <div className="formats">
             {formats
               .filter((format) => format.group === group)
               .map((format) => (
-                <button
-                  key={format.key}
-                  className="chip"
-                  disabled={busy}
-                  aria-pressed={settings.formats.includes(format.key)}
-                  onClick={() => toggle(format.key)}
-                >
+                <label key={format.key} className="format">
+                  <input
+                    type="checkbox"
+                    disabled={busy}
+                    checked={settings.formats.includes(format.key)}
+                    onChange={(event) => onFormat(format.key, event.target.checked)}
+                  />
                   {format.label}
-                </button>
+                </label>
               ))}
           </div>
         </div>
@@ -58,16 +59,19 @@ export function ExportBar({ formats, settings, trackCount, busy, onChange, onCho
           id="save"
           disabled={busy}
           title={settings.out_dir ?? undefined}
-          value={settings.out_dir ? "folder" : "beside"}
+          value={settings.out_dir ? "folder" : "same"}
           onChange={(event) => {
-            if (event.target.value === "beside") onChange({ out_dir: null });
+            if (event.target.value === "same") onChange({ out_dir: null });
             if (event.target.value === "choose") onChooseFolder();
           }}
         >
-          <option value="beside">Beside Each Video</option>
+          <option value="same">Same Folder as the Video</option>
           {settings.out_dir && <option value="folder">Folder: {folderName(settings.out_dir)}</option>}
           <option value="choose">Choose a Folder…</option>
         </select>
+        <span className="summary" role="status">
+          {summary}
+        </span>
         {busy ? (
           <button className="go ghost" onClick={onCancel}>
             Cancel
