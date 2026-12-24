@@ -6,8 +6,11 @@ Each version gets its own folder. A folder is a draft until its version is relea
 |---|---|
 | [0.1.0](0.1.0/index.md) | Draft |
 
+The app shows the folder that matches its own version, so these pages are also its in-app help.
+
 Contents of each folder:
 - `index.md`: what the app does in this version.
 - `getting-started.md`: install and first export.
 - `formats.md`: each output format and when to use it.
+- `command-line.md`: using the app by typing commands.
 - `troubleshooting.md`: common problems and fixes.

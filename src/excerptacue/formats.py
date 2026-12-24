@@ -20,6 +20,7 @@ class Format:
     key: str
     label: str
     suffix: str
+    group: str  # how the window groups it: text, subtitles, or data
     codec: str = ""  # FFmpeg subtitle encoder, for subtitle formats
     render: Callable[[str, Track, list[Cue]], str] | None = None  # for text formats
     encoding: str = "utf-8"
@@ -88,14 +89,14 @@ def _json(source: str, track: Track, cues: list[Cue]) -> str:
 FORMATS: dict[str, Format] = {
     fmt.key: fmt
     for fmt in (
-        Format("srt", "SRT Subtitles", ".srt", codec="srt"),
-        Format("vtt", "WebVTT Subtitles", ".vtt", codec="webvtt"),
-        Format("ass", "ASS Styled Subtitles", ".ass", codec="ass"),
-        Format("txt", "Plain Text", ".txt", render=_plain),
-        Format("timed", "Text With Timestamps", ".timed.txt", render=_timed),
-        Format("md", "Markdown Transcript", ".md", render=_markdown),
+        Format("srt", "SRT", ".srt", "subtitles", codec="srt"),
+        Format("vtt", "WebVTT", ".vtt", "subtitles", codec="webvtt"),
+        Format("ass", "ASS Styled", ".ass", "subtitles", codec="ass"),
+        Format("txt", "Plain Text", ".txt", "text", render=_plain),
+        Format("timed", "With Timestamps", ".timed.txt", "text", render=_timed),
+        Format("md", "Markdown", ".md", "text", render=_markdown),
         # The byte order mark is what makes Excel read accents correctly.
-        Format("csv", "CSV Spreadsheet", ".csv", render=_csv, encoding="utf-8-sig"),
-        Format("json", "JSON Data", ".json", render=_json),
+        Format("csv", "CSV", ".csv", "data", render=_csv, encoding="utf-8-sig"),
+        Format("json", "JSON", ".json", "data", render=_json),
     )
 }

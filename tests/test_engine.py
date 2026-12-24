@@ -2,11 +2,21 @@
 
 import json
 import shutil
+from threading import Event
 
 import pytest
 from conftest import ENGLISH
 
-from excerptacue import FORMATS, ExcerptaCueError, export, find_videos, probe
+from excerptacue import (
+    FORMATS,
+    Cancelled,
+    ExcerptaCueError,
+    export,
+    find_videos,
+    inspect,
+    probe,
+    read_track,
+)
 from excerptacue import ffmpeg as ffmpeg_module
 from excerptacue.cli import main
 
@@ -127,8 +137,17 @@ def test_missing_and_invalid_files(tmp_path):
     with pytest.raises(ExcerptaCueError, match="File not found"):
         probe(tmp_path / "nope.mkv")
     (tmp_path / "fake.mkv").write_text("not a video")
-    with pytest.raises(ExcerptaCueError, match="Could not read this file as a video"):
+    with pytest.raises(ExcerptaCueError, match="Could not read this file as a video") as error:
         probe(tmp_path / "fake.mkv")
+    assert str(tmp_path) not in str(error.value)
+
+
+def test_unfinished_download_gives_a_plain_warning(media, tmp_path):
+    video = tmp_path / "cut.mkv"
+    data = media["mkv"].read_bytes()
+    video.write_bytes(data[: len(data) * 9 // 10])
+    [warning] = export(video, ["txt"]).warnings
+    assert "may be incomplete: File ended prematurely" in warning
 
 
 def test_missing_ffmpeg_is_explained(monkeypatch, tmp_path):
@@ -164,3 +183,36 @@ def test_cli_batch_keeps_same_named_videos_apart_and_reports_failures(media, tmp
     errors = capsys.readouterr().err
     assert "No subtitle tracks in none.mkv" in errors
     assert "2 of 3 videos exported" in errors
+
+
+def test_inspect_reports_length_and_size(media):
+    info = inspect(media["mkv"])
+    assert info.duration == pytest.approx(5, abs=0.2)
+    assert info.size == media["mkv"].stat().st_size
+
+
+def test_progress_reaches_the_end(media, tmp_path):
+    seen = []
+    export(media["mkv"], ["srt"], out_dir=tmp_path, on_progress=seen.append)
+    assert seen == sorted(seen)
+    assert 0 < seen[-1] <= 1
+
+
+def test_cancel_writes_nothing(media, tmp_path):
+    cancel = Event()
+    cancel.set()
+    with pytest.raises(Cancelled):
+        export(media["mkv"], ["srt"], out_dir=tmp_path, cancel=cancel)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_read_track_matches_exported_files(media, tmp_path):
+    texts = read_track(media["styled"], 1)
+    assert texts.keys() == FORMATS.keys()
+    for file, key in zip(export(media["styled"], FORMATS, out_dir=tmp_path).files, FORMATS):
+        assert file.read_bytes().decode(FORMATS[key].encoding) == texts[key], key
+
+
+def test_read_track_can_stop_early(media):
+    assert read_track(media["mkv"], 1, limit_seconds=2)["txt"] == "Hello from ExcerptaCue\n"
+    assert read_track(media["empty"], 1) == {}

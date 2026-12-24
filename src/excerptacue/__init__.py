@@ -1,23 +1,23 @@
 """ExcerptaCue engine: find and export embedded text subtitles."""
 
-from importlib.metadata import PackageNotFoundError, version
-
-from .engine import ExportResult, export, find_videos
-from .errors import ExcerptaCueError
+from .engine import ExportResult, export, find_videos, read_track
+from .errors import Cancelled, ExcerptaCueError
 from .formats import FORMATS
-from .probe import Track, probe
+from .probe import Track, VideoInfo, inspect, probe
+from .resources import app_version
 
-try:
-    __version__ = version("excerptacue")
-except PackageNotFoundError:  # running from source without installing
-    __version__ = "0.0.0"
+__version__ = app_version()
 
 __all__ = [
     "FORMATS",
+    "Cancelled",
     "ExcerptaCueError",
     "ExportResult",
     "Track",
+    "VideoInfo",
     "export",
     "find_videos",
+    "inspect",
     "probe",
+    "read_track",
 ]

@@ -1,0 +1,39 @@
+"""User choices, remembered between runs."""
+
+import os
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ValidationError, field_validator
+
+from ..formats import FORMATS
+
+
+class Settings(BaseModel):
+    theme: Literal["dark", "light", "auto"] = "dark"
+    overwrite: bool = False
+    recursive: bool = True
+    formats: list[str] = ["txt", "md"]
+    out_dir: str | None = None  # None saves beside each video
+
+    @field_validator("formats")
+    @classmethod
+    def _known_formats(cls, keys: list[str]) -> list[str]:
+        return [key for key in FORMATS if key in keys]
+
+
+def default_path() -> Path:
+    base = os.environ.get("APPDATA") or Path.home() / ".config"
+    return Path(base) / "ExcerptaCue" / "settings.json"
+
+
+def load(path: Path) -> Settings:
+    try:
+        return Settings.model_validate_json(path.read_text("utf-8"))
+    except (OSError, ValidationError, UnicodeDecodeError):  # missing or damaged: start fresh
+        return Settings()
+
+
+def save(path: Path, settings: Settings) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(settings.model_dump_json(indent=2), "utf-8")

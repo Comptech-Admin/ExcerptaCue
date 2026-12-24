@@ -15,6 +15,11 @@ Versioning: [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 - Automated tests that build their own small videos.
 - Draft help for version 0.1.0.
 - ADR-0002: how the extraction engine works (proposed).
+- The ExcerptaCue window: drop videos or folders, choose tracks and formats, preview, copy, and export, with progress and cancel.
+- Batch controls: pick the main track, all languages, or one language for every video, and include subfolders.
+- Remembered settings: theme, formats, output folder, subfolders, and what to do with existing files.
+- In-app help that matches the running version.
+- ADR-0003: how the window works (proposed).
 
 ## [0.0.0] - 2026-12-24
 

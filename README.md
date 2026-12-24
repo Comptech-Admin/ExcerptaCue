@@ -2,18 +2,32 @@
 
 A Windows 11 app that extracts embedded text subtitles from a video and exports them in the format you choose.
 
-**Status:** Pre-alpha (version 0.0.0). The extraction engine works from the command line; there is no window yet. See [CHANGELOG.md](CHANGELOG.md).
+**Status:** Pre-alpha, working towards version 0.1.0. The window and command line both work; there is no installer yet. See [CHANGELOG.md](CHANGELOG.md).
 
 **Use it:** see [Getting started](docs/help/0.1.0/getting-started.md).
 
 ## Development
 
-Needs Python 3.11+ and FFmpeg.
+Needs Python 3.11+, Node.js, and FFmpeg (`winget install Gyan.FFmpeg`).
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -e ".[dev]"
 .\.venv\Scripts\python -m pytest
+```
+
+Build the window (again after each change in `frontend`):
+
+```powershell
+cd frontend
+npm install
+npm run build
+```
+
+Open it from the project folder:
+
+```powershell
+.\.venv\Scripts\excerptacue-gui
 ```
 
 ## Scope (v1)

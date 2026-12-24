@@ -37,7 +37,19 @@ class Track:
         return "other"
 
 
+@dataclass(frozen=True)
+class VideoInfo:
+    path: Path
+    size: int  # bytes
+    duration: float  # seconds; 0 when the file does not say
+    tracks: list[Track]
+
+
 def probe(video: Path) -> list[Track]:
+    return inspect(video).tracks
+
+
+def inspect(video: Path) -> VideoInfo:
     video = Path(video).resolve()
     if not video.is_file():
         raise ExcerptaCueError(f"File not found: {video}")
@@ -49,19 +61,20 @@ def probe(video: Path) -> list[Track]:
             "-protocol_whitelist", "file",
             "-select_streams", "s",
             "-show_entries",
-            "stream=index,codec_name:stream_tags=language,title"
+            "format=duration:stream=index,codec_name:stream_tags=language,title"
             ":stream_disposition=default,forced",
             "-of", "json",
             str(video),
         ],
     )  # fmt: skip
     if result.returncode != 0:
-        detail = result.stderr.strip().splitlines()
+        detail = ffmpeg.problems(result.stderr, video)
         reason = f" ({detail[-1]})" if detail else ""
         raise ExcerptaCueError(f"Could not read this file as a video: {video.name}{reason}")
 
+    data = json.loads(result.stdout)
     tracks = []
-    for number, stream in enumerate(json.loads(result.stdout).get("streams", []), start=1):
+    for number, stream in enumerate(data.get("streams", []), start=1):
         tags = {key.lower(): value for key, value in stream.get("tags", {}).items()}
         disposition = stream.get("disposition", {})
         tracks.append(
@@ -75,4 +88,8 @@ def probe(video: Path) -> list[Track]:
                 forced=bool(disposition.get("forced")),
             )
         )
-    return tracks
+    try:
+        duration = float(data.get("format", {}).get("duration", 0))
+    except ValueError:  # "N/A"
+        duration = 0.0
+    return VideoInfo(video, video.stat().st_size, duration, tracks)

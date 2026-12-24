@@ -8,4 +8,5 @@
 | Track is empty | The track exists but has no text | Try another track |
 | The video has errors, so subtitles may be incomplete | The file is damaged or not fully downloaded | Check the end of the transcript, or get a fresh copy of the video |
 | Could not read this file as a video | The file is damaged or is not a video | Check that it plays |
-| Could not save | The folder is read-only, full, or the file is open | Close the file or choose another folder with `--out` |
+| The window is not built yet | The window files are missing from the project folder | In the `frontend` folder, run `npm install`, then `npm run build` |
+| Could not save | The folder is read-only, full, or the file is open | Close the file or choose another folder |
