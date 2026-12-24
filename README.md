@@ -2,7 +2,19 @@
 
 A Windows 11 app that extracts embedded text subtitles from a video and exports them in the format you choose.
 
-**Status:** Pre-alpha (version 0.0.0). See [CHANGELOG.md](CHANGELOG.md).
+**Status:** Pre-alpha (version 0.0.0). The extraction engine works from the command line; there is no window yet. See [CHANGELOG.md](CHANGELOG.md).
+
+**Use it:** see [Getting started](docs/help/0.1.0/getting-started.md).
+
+## Development
+
+Needs Python 3.11+ and FFmpeg.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -e ".[dev]"
+.\.venv\Scripts\python -m pytest
+```
 
 ## Scope (v1)
 
@@ -19,7 +31,7 @@ A Windows 11 app that extracts embedded text subtitles from a video and exports 
 |---|---|
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 | [VERSION](VERSION) | Current version number |
-| [docs/help/](docs/help/) | User help, one folder per released version |
+| [docs/help/](docs/help/) | User help, one folder per version |
 | [docs/adr/](docs/adr/) | Architecture decisions, one file each |
 
 ## Version rules
