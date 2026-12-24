@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.spec
+
+# Node / React
+node_modules/
+frontend/dist/
+
+# Media and local test files (keep samples out of git)
+samples/
+*.mkv
+*.mp4
+*.m4v
+
+# OS and editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# Local secrets and settings
+.env
+*.local
