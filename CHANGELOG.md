@@ -20,6 +20,9 @@ Versioning: [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 - Remembered settings: theme, formats, output folder, subfolders, and what to do with existing files.
 - In-app help that matches the running version.
 - ADR-0003: how the window works (proposed).
+- App icon.
+- Packaging: a standalone Windows app with FFmpeg inside, the licenses of everything it includes, and a setup file that installs without an administrator password.
+- ADR-0004: how the app is packaged (proposed).
 
 ## [0.0.0] - 2026-12-24
 

@@ -1,5 +1,13 @@
 # Getting started
 
+## Install
+
+1. Run the ExcerptaCue setup file. It installs for you only, so no administrator password is needed.
+2. Windows may say it "protected your PC", because the app is new and not signed yet. If you got the file from someone you trust, choose **More info**, then **Run anyway**.
+3. Open **ExcerptaCue** from the Start menu.
+
+It needs Windows 11. To remove it, use Settings, Apps, Installed Apps.
+
 ## Export your first subtitles
 
 1. **Drop videos or a folder** onto the window, or use Choose Videos or Choose Folder.

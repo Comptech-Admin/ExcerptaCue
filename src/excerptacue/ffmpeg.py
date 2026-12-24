@@ -9,9 +9,10 @@ from collections.abc import Callable
 from pathlib import Path
 from threading import Event, Thread
 
+from . import resources
 from .errors import Cancelled, ExcerptaCueError
 
-# Folder holding ffmpeg.exe and ffprobe.exe; takes priority over PATH.
+# Folder holding ffmpeg.exe and ffprobe.exe; takes priority over any other copy.
 FFMPEG_DIR_ENV = "EXCERPTACUE_FFMPEG_DIR"
 
 # Stops a console window flashing up when a GUI calls the engine on Windows.
@@ -26,7 +27,8 @@ def find_tool(name: str) -> str:
             raise ExcerptaCueError(f"{name} was not found in {FFMPEG_DIR_ENV}: {override}")
         return found
 
-    found = shutil.which(name)
+    # The packaged app carries its own copy.
+    found = shutil.which(name, path=resources.ROOT / "ffmpeg") or shutil.which(name)
     if found:
         return found
 

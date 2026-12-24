@@ -1,11 +1,15 @@
 # Command line
 
-Everything the window does can also be done by typing commands, which is handy for scripts. Run these in the project folder.
+Everything the window does can also be done by typing commands, which is handy for scripts. Open a terminal in the folder where ExcerptaCue is installed, which is normally:
+
+```powershell
+cd "$env:LOCALAPPDATA\Programs\ExcerptaCue"
+```
 
 ## See the tracks in a video
 
 ```powershell
-.\.venv\Scripts\excerptacue list "D:\Videos\talk.mkv"
+.\excerptacue-cli list "D:\Videos\talk.mkv"
 ```
 
 Each line shows the track number, language, kind, and type:
@@ -18,7 +22,7 @@ Each line shows the track number, language, kind, and type:
 ## Save subtitles
 
 ```powershell
-.\.venv\Scripts\excerptacue export "D:\Videos\talk.mkv" --format txt,srt
+.\excerptacue-cli export "D:\Videos\talk.mkv" --format txt,srt
 ```
 
 This saves every text track beside the video, for example `talk.eng.txt`.
@@ -35,7 +39,7 @@ This saves every text track beside the video, for example `talk.eng.txt`.
 ## Do a whole folder
 
 ```powershell
-.\.venv\Scripts\excerptacue export "D:\Videos" --format md --lang eng --out "D:\Transcripts"
+.\excerptacue-cli export "D:\Videos" --format md --lang eng --out "D:\Transcripts"
 ```
 
 If one video fails, the rest still run.

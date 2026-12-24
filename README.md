@@ -2,7 +2,7 @@
 
 A Windows 11 app that extracts embedded text subtitles from a video and exports them in the format you choose.
 
-**Status:** Pre-alpha, working towards version 0.1.0. The window and command line both work; there is no installer yet. See [CHANGELOG.md](CHANGELOG.md).
+**Status:** Pre-alpha, working towards version 0.1.0. The window and command line both work, and the app can be packaged for Windows. See [CHANGELOG.md](CHANGELOG.md).
 
 **Use it:** see [Getting started](docs/help/0.1.0/getting-started.md).
 
@@ -29,6 +29,15 @@ Open it from the project folder:
 ```powershell
 .\.venv\Scripts\excerptacue-gui
 ```
+
+### Package it
+
+```powershell
+.\.venv\Scripts\python -m pip install -e ".[build]"
+.\.venv\Scripts\python packaging\build.py
+```
+
+This makes a standalone app in `dist\ExcerptaCue`, with FFmpeg inside. If [Inno Setup](https://jrsoftware.org/isinfo.php) is installed, it also makes the setup file.
 
 ## Scope (v1)
 

@@ -11,5 +11,6 @@ ExcerptaCue finds the text subtitles stored inside a video and saves them as fil
 
 **In this version**
 - Works from a window or the command line.
-- Not packaged yet: it runs from the project folder and needs FFmpeg installed.
+- Everything it needs is included. Nothing else has to be installed.
+- The app is in English. More languages are planned.
 - Text subtitles only. Image-based and burned-in subtitles are not supported.
