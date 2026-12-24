@@ -2,7 +2,7 @@
 
 A Windows 11 app that extracts embedded text subtitles from a video and exports them in the format you choose.
 
-**Status:** Pre-alpha, working towards version 0.1.0. The window and command line both work, and the app can be packaged for Windows. See [CHANGELOG.md](CHANGELOG.md).
+**Status:** Version 0.1.0, the first working version. See [CHANGELOG.md](CHANGELOG.md).
 
 **Use it:** see [Getting started](docs/help/0.1.0/getting-started.md).
 
