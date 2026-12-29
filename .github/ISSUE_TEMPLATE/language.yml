@@ -1,6 +1,6 @@
 name: Language or translation
 description: Correct a translation or offer a new language / Corregir una traducción u ofrecer un idioma nuevo
-labels: [translation]
+labels: [enhancement]
 body:
   - type: input
     id: language
