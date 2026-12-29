@@ -4,7 +4,7 @@
 
 ExcerptaCue is a free Windows 11 app that extracts the subtitles stored inside MKV, MP4, and other videos, and saves them as SRT, plain text, and more. Drop in one video or a whole folder.
 
-**[Download for Windows 11](https://github.com/Comptech-Admin/ExcerptaCue/releases/latest)**
+**[Download for Windows 11](https://github.com/Comptech-Admin/ExcerptaCue/releases/latest)** · [Website](https://comptech-admin.github.io/ExcerptaCue/)
 
 ![The ExcerptaCue window with three videos, their subtitle tracks, and a text preview](docs/images/window-en.png)
 

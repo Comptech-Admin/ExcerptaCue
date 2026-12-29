@@ -1,0 +1,47 @@
+{
+  "name": "English",
+  "locale": "en_US",
+  "title": "Extract subtitles from MKV and MP4 videos | ExcerptaCue",
+  "description": "Free Windows 11 app that extracts embedded subtitles from MKV, MP4, and other videos to SRT, plain text, and more. Works on your computer, with whole folders.",
+  "language_label": "Language",
+  "heading": "Extract subtitles from video to text",
+  "lead": "ExcerptaCue pulls out the subtitles stored inside MKV, MP4, and other videos, and saves them as SRT, plain text, and more. Drop in one video or a whole folder.",
+  "download": "Download for Windows 11",
+  "source": "See it on GitHub",
+  "facts": "Free. Version $release, $size MB. No administrator password needed.",
+  "window_alt": "The ExcerptaCue window with three videos, their subtitle tracks, and a text preview",
+  "samples_heading": "The same subtitles, in the format you need",
+  "samples_intro": "Pick one format or several, and export them together.",
+  "samples": [
+    ["SRT", "Video players and editors", "1\n00:00:01,000 --> 00:00:04,000\nThe ocean is always moving.\n\n2\n00:00:04,500 --> 00:00:08,000\nWarm water travels north\nalong the surface."],
+    ["Text with timestamps", "Reading, notes, and AI chats", "[00:00:01] The ocean is always moving.\n[00:00:04] Warm water travels north along the surface."],
+    ["CSV", "Spreadsheets", "number,start,end,text\n1,00:00:01.000,00:00:04.000,The ocean is always moving.\n2,00:00:04.500,00:00:08.000,\"Warm water travels north\nalong the surface.\""]
+  ],
+  "samples_more": "Also: WebVTT, ASS, plain text, Markdown, and JSON.",
+  "features_heading": "What it does",
+  "features": [
+    ["Reads most video files", "MKV, MP4, MOV, WebM, AVI, TS, and more."],
+    ["Handles many videos at once", "Drop a folder and pick a language for all of them."],
+    ["Shows the text first", "Read it before you save, or copy a whole transcript to paste into an AI chat."],
+    ["Keeps your videos private", "They are not uploaded anywhere, and they are never changed."],
+    ["Needs nothing else installed", "FFmpeg is included."],
+    ["Speaks English and Spanish", "It follows your Windows language."]
+  ],
+  "steps_heading": "How to extract subtitles from a video",
+  "steps": [
+    "<a href=\"$setup\">Download the setup file</a> and run it.",
+    "Drop a video or folder onto the window.",
+    "Tick the subtitle tracks and formats you want.",
+    "Press <b>Export</b>."
+  ],
+  "warning": "Windows may say it \"protected your PC\", because the app is not signed yet. Choose <b>More info</b>, then <b>Run anyway</b>.",
+  "questions_heading": "Common questions",
+  "questions": [
+    ["Can it read subtitles that are part of the picture?", "No. It reads text subtitle tracks only. Burned-in subtitles, and image subtitles from Blu-ray (PGS) and DVD (VobSub), are not supported."],
+    ["Can it create subtitles for a video that has none?", "No. It extracts subtitles that are already inside the file."],
+    ["Does it translate subtitles?", "No. It saves them in the languages the video contains."]
+  ],
+  "help": "More help: <a href=\"$repo/blob/main/docs/help/0.2.0/getting-started.md\">getting started</a>, <a href=\"$repo/blob/main/docs/help/0.2.0/formats.md\">formats</a>, <a href=\"$repo/blob/main/docs/help/0.2.0/troubleshooting.md\">troubleshooting</a>.",
+  "license": "Copyright © 2026 Comptech-Admin. ExcerptaCue is free software under the <a href=\"$repo/blob/main/LICENSE\">GNU GPL version 3</a>, with no warranty.",
+  "feedback": "<a href=\"$repo/issues/new/choose\">Report a problem or suggest a translation</a>"
+}

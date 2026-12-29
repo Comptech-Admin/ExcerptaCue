@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="$code">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+$redirect<title>$title</title>
+<meta name="description" content="$description">
+<link rel="canonical" href="$address">
+$links<link rel="alternate" hreflang="x-default" href="$url">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ExcerptaCue">
+<meta property="og:title" content="$title">
+<meta property="og:description" content="$description">
+<meta property="og:url" content="$address">
+<meta property="og:locale" content="$locale">
+<meta property="og:image" content="${url}social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12181f">
+<link rel="icon" href="${base}icon.svg" type="image/svg+xml">
+<link rel="preload" href="${base}figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${base}style.css">
+<script type="application/ld+json">$app</script>
+</head>
+<body>
+<header>
+<span class="name"><img src="${base}icon.svg" width="30" height="30" alt="">ExcerptaCue</span>
+<nav aria-label="$language_label">$menu</nav>
+</header>
+<main>
+<section class="intro">
+<h1>$heading</h1>
+<p class="lead">$lead</p>
+<p class="get"><a class="button" href="$setup">$download</a> <a href="$repo">$source</a></p>
+<p class="small">$facts</p>
+</section>
+<img class="window" src="${base}window-$code.png" width="1860" height="1200" alt="$window_alt">
+<section>
+<h2>$samples_heading</h2>
+<p>$samples_intro</p>
+<div class="samples">$samples</div>
+<p>$samples_more</p>
+</section>
+<section>
+<h2>$features_heading</h2>
+<dl>$features</dl>
+</section>
+<section>
+<h2>$steps_heading</h2>
+<ol>$steps</ol>
+<p class="note">$warning</p>
+</section>
+<section>
+<h2>$questions_heading</h2>
+$questions
+<p>$help</p>
+</section>
+</main>
+<footer>
+<p>$license</p>
+<p>$feedback</p>
+</footer>
+<script>
+document.querySelectorAll("[data-lang]").forEach(function (link) {
+  link.addEventListener("click", function () {
+    try { localStorage.setItem("excerptacue-language", link.dataset.lang); } catch (e) { /* storage is off */ }
+  });
+});
+</script>
+</body>
+</html>

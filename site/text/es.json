@@ -1,0 +1,47 @@
+{
+  "name": "Español",
+  "locale": "es_ES",
+  "title": "Extraer subtítulos de videos MKV y MP4 | ExcerptaCue",
+  "description": "Aplicación gratuita para Windows 11 que extrae los subtítulos incrustados de videos MKV, MP4 y otros a SRT, texto simple y más. Funciona en tu computadora.",
+  "language_label": "Idioma",
+  "heading": "Extrae subtítulos de videos a texto",
+  "lead": "ExcerptaCue extrae los subtítulos guardados dentro de videos MKV, MP4 y otros, y los guarda como SRT, texto simple y más formatos. Arrastra un video o una carpeta completa.",
+  "download": "Descargar para Windows 11",
+  "source": "Ver en GitHub",
+  "facts": "Gratis. Versión $release, $size MB. No se necesita contraseña de administrador.",
+  "window_alt": "La ventana de ExcerptaCue con tres videos, sus pistas de subtítulos y una vista previa del texto",
+  "samples_heading": "Los mismos subtítulos, en el formato que necesitas",
+  "samples_intro": "Elige uno o varios formatos y expórtalos juntos.",
+  "samples": [
+    ["SRT", "Reproductores y editores de video", "1\n00:00:01,000 --> 00:00:04,000\nEl océano siempre está en movimiento.\n\n2\n00:00:04,500 --> 00:00:08,000\nEl agua cálida viaja al norte\npor la superficie."],
+    ["Texto con marcas de tiempo", "Lectura, notas y chats de IA", "[00:00:01] El océano siempre está en movimiento.\n[00:00:04] El agua cálida viaja al norte por la superficie."],
+    ["CSV", "Hojas de cálculo", "number,start,end,text\n1,00:00:01.000,00:00:04.000,El océano siempre está en movimiento.\n2,00:00:04.500,00:00:08.000,\"El agua cálida viaja al norte\npor la superficie.\""]
+  ],
+  "samples_more": "También: WebVTT, ASS, texto simple, Markdown y JSON.",
+  "features_heading": "Qué hace",
+  "features": [
+    ["Lee la mayoría de los videos", "MKV, MP4, MOV, WebM, AVI, TS y más."],
+    ["Procesa muchos videos a la vez", "Arrastra una carpeta y elige un idioma para todos."],
+    ["Muestra el texto antes", "Léelo antes de guardarlo, o copia la transcripción completa para pegarla en un chat de IA."],
+    ["Mantiene tus videos en privado", "No se suben a ningún sitio y nunca se modifican."],
+    ["No necesita nada más", "FFmpeg está incluido."],
+    ["Está en español e inglés", "Sigue el idioma de Windows."]
+  ],
+  "steps_heading": "Cómo extraer los subtítulos de un video",
+  "steps": [
+    "<a href=\"$setup\">Descarga el instalador</a> y ejecútalo.",
+    "Arrastra un video o una carpeta a la ventana.",
+    "Marca las pistas de subtítulos y los formatos que quieras.",
+    "Pulsa <b>Exportar</b>."
+  ],
+  "warning": "Es posible que Windows muestre un aviso de que protegió tu PC, porque la aplicación aún no está firmada. Elige <b>Más información</b> y luego <b>Ejecutar de todas formas</b>.",
+  "questions_heading": "Preguntas frecuentes",
+  "questions": [
+    ["¿Puede leer subtítulos que son parte de la imagen?", "No. Solo lee pistas de subtítulos de texto. No admite subtítulos grabados en la imagen, ni los de Blu-ray (PGS) o DVD (VobSub), que son imágenes."],
+    ["¿Puede crear subtítulos para un video que no los tiene?", "No. Extrae los subtítulos que ya están dentro del archivo."],
+    ["¿Traduce los subtítulos?", "No. Los guarda en los idiomas que contiene el video."]
+  ],
+  "help": "La <a href=\"$repo/blob/main/docs/help/0.2.0/index.md\" hreflang=\"en\">ayuda detallada</a> solo está en inglés por ahora.",
+  "license": "Copyright © 2026 Comptech-Admin. ExcerptaCue es software libre bajo la <a href=\"$repo/blob/main/LICENSE\" hreflang=\"en\">GNU GPL versión 3</a> (texto en inglés), sin garantía.",
+  "feedback": "<a href=\"$repo/issues/new/choose\">Informa de un problema o mejora la traducción</a>"
+}

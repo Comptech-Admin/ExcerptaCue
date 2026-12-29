@@ -38,6 +38,7 @@ Open it from the project folder:
 - To add one, copy `en.json`, name it with the language code, and translate the text after each colon. Leave words in `{braces}` as they are.
 - Rebuild the window and run the tests. They fail if a language is missing anything.
 - For the setup screens, add the language to `packaging/installer.iss`.
+- For the website, copy `site/text/en.json` the same way, and add a picture of the window as `docs/images/window-<code>.png`.
 
 ### Package it
 
@@ -47,3 +48,13 @@ Open it from the project folder:
 ```
 
 This makes a standalone app in `dist\ExcerptaCue`, with FFmpeg inside. The first run downloads the pinned FFmpeg build (83 MB) into `vendor\`. If [Inno Setup](https://jrsoftware.org/isinfo.php) is installed, it also makes the setup file.
+
+### Change the website
+
+The [website](https://comptech-admin.github.io/ExcerptaCue/) is made from `site`: one text file per language in `site/text`, and one shared page.
+
+```powershell
+.\.venv\Scripts\python site\build.py
+```
+
+This makes the pages in `build\site`. GitHub publishes them after each change on `main`. After publishing a new release, update `RELEASE` and `SIZE_MB` in `site/build.py`, and the help links in `site/text`.
