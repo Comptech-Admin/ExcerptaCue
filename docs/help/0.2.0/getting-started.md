@@ -2,7 +2,7 @@
 
 ## Install
 
-1. Run the ExcerptaCue setup file. It installs for you only, so no administrator password is needed.
+1. Get the setup file from `https://github.com/Comptech-Admin/ExcerptaCue/releases` and run it. It installs for you only, so no administrator password is needed.
 2. Windows may say it "protected your PC", because the app is new and not signed yet. If you got the file from someone you trust, choose **More info**, then **Run anyway**.
 3. Open **ExcerptaCue** from the Start menu.
 

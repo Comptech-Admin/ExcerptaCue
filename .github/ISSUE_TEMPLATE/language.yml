@@ -1,0 +1,12 @@
+name: Language or translation
+description: Correct a translation or offer a new language / Corregir una traducción u ofrecer un idioma nuevo
+labels: [translation]
+body:
+  - type: input
+    id: language
+    attributes: { label: Language / Idioma }
+    validations: { required: true }
+  - type: textarea
+    id: change
+    attributes: { label: What should change? / ¿Qué debería cambiar? }
+    validations: { required: true }

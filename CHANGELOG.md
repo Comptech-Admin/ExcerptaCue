@@ -7,10 +7,13 @@ Versioning: [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
 ### Added
 - The window and setup are available in Spanish as well as English.
 - A Language setting. By default the app follows the Windows language.
-- ADR-0005: how languages work (proposed).
+- ADR-0005: how languages work.
+- ExcerptaCue is now free software under the GNU GPL version 3.
 
 ### Changed
 - File sizes and lengths are written the way the chosen language writes them.

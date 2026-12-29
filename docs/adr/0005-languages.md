@@ -1,6 +1,6 @@
 # ADR-0005: Languages
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-29
 
 ## Context

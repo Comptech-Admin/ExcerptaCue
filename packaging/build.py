@@ -143,9 +143,10 @@ def collect_licenses(ffmpeg: Path) -> None:
     if ffmpeg_license.name == FFMPEG_NAME:
         (LICENSES / "FFmpeg-notice.txt").write_text(FFMPEG_NOTICE, "utf-8")
         # The LGPL adds to the GPL, so its text has to come along too.
-        shutil.copy(ROOT / "packaging" / "GPL-3.0.txt", LICENSES / "FFmpeg-GPL-3.0.txt")
+        shutil.copy(ROOT / "LICENSE", LICENSES / "FFmpeg-GPL-3.0.txt")
     for readme in ffmpeg_license.glob("README*"):
         shutil.copy(readme, LICENSES / "FFmpeg-build.txt")
+    shutil.copy(ROOT / "LICENSE", LICENSES / "ExcerptaCue.txt")
     shutil.copy(ROOT / "frontend" / "src" / "fonts" / "OFL.txt", LICENSES / "Figtree.txt")
     shutil.copy(Path(sys.base_prefix) / "LICENSE.txt", LICENSES / "Python.txt")
     for package in ("react", "react-dom", "scheduler", "marked"):

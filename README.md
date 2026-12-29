@@ -1,72 +1,59 @@
-# ExcerptaCue
+# ExcerptaCue: extract subtitles from video to text
 
-A Windows 11 app that extracts embedded text subtitles from a video and exports them in the format you choose.
+**English** | [Español](README.es.md)
 
-**Status:** Version 0.1.0, the first working version. See [CHANGELOG.md](CHANGELOG.md).
+ExcerptaCue is a free Windows 11 app that extracts the subtitles stored inside MKV, MP4, and other videos, and saves them as SRT, plain text, and more. Drop in one video or a whole folder.
 
-**Use it:** see [Getting started](docs/help/0.1.0/getting-started.md).
+**[Download for Windows 11](https://github.com/Comptech-Admin/ExcerptaCue/releases/latest)**
 
-## Development
+![The ExcerptaCue window with three videos, their subtitle tracks, and a text preview](docs/images/window-en.png)
 
-Needs Python 3.11+, Node.js, and FFmpeg (`winget install Gyan.FFmpeg`).
+## What it does
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python -m pip install -e ".[dev]"
-.\.venv\Scripts\python -m pytest
-```
+- **Extracts embedded subtitles** from MKV, MP4, MOV, WebM, AVI, TS, and more.
+- **Handles many videos at once.** Drop a folder and pick a language for all of them.
+- **Shows the text before you save it**, or copies a whole transcript to paste into an AI chat.
+- **Works on your computer.** Your videos are not uploaded anywhere, and they are never changed.
+- **Needs nothing else installed.** FFmpeg is included.
+- **Speaks English and Spanish**, and follows your Windows language.
 
-Build the window (again after each change in `frontend`):
+## Output formats
 
-```powershell
-cd frontend
-npm install
-npm run build
-```
-
-Open it from the project folder:
-
-```powershell
-.\.venv\Scripts\excerptacue-gui
-```
-
-### Add or change a language
-
-- Each language is one file in `src/excerptacue/locales`, such as `es.json`. English (`en.json`) is the reference.
-- To add one, copy `en.json`, name it with the language code, and translate the text after each colon. Leave words in `{braces}` as they are.
-- Rebuild the window and run the tests. They fail if a language is missing anything.
-- For the setup screens, add the language to `packaging/installer.iss`.
-
-### Package it
-
-```powershell
-.\.venv\Scripts\python -m pip install -e ".[build]"
-.\.venv\Scripts\python packaging\build.py
-```
-
-This makes a standalone app in `dist\ExcerptaCue`, with FFmpeg inside. The first run downloads the pinned FFmpeg build (83 MB) into `vendor\`. If [Inno Setup](https://jrsoftware.org/isinfo.php) is installed, it also makes the setup file.
-
-## Scope (v1)
-
-- Drop a video onto the window, or use a file picker.
-- List subtitle tracks: language, codec, text or image.
-- Export text tracks to SRT, WebVTT, ASS/SSA, plain text, timestamped text, Markdown, CSV, or JSON.
-- Batch mode for a folder of videos.
-
-**Not in v1:** image-based tracks (PGS, VobSub) and burned-in subtitles, which need OCR. An optional AI step for beyond-subtitle output is planned for v2.
-
-## Documentation
-
-| Where | What |
+| Format | Best for |
 |---|---|
-| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
-| [VERSION](VERSION) | Current version number |
-| [docs/help/](docs/help/) | User help, one folder per version |
-| [docs/adr/](docs/adr/) | Architecture decisions, one file each |
+| SRT, WebVTT, ASS | Video players, editors, and web video |
+| Plain text, text with timestamps, Markdown | Reading, notes, and AI chats |
+| CSV, JSON | Spreadsheets and scripts |
 
-## Version rules
+## How to extract subtitles from a video
 
-- Pre-1.0 releases are alpha or beta until the v1 scope is complete.
-- A version is tagged only when its changelog entry and help pages exist.
-- Commit messages follow Conventional Commits, for example `feat: add track picker`.
+1. [Download the setup file](https://github.com/Comptech-Admin/ExcerptaCue/releases/latest) and run it. No administrator password is needed.
+2. Drop a video or folder onto the window.
+3. Tick the subtitle tracks and formats you want.
+4. Press **Export**.
 
+Windows may say it "protected your PC", because the app is not signed yet. Choose **More info**, then **Run anyway**.
+
+More help: [Getting started](docs/help/0.2.0/getting-started.md), [formats](docs/help/0.2.0/formats.md), [command line](docs/help/0.2.0/command-line.md), [troubleshooting](docs/help/0.2.0/troubleshooting.md).
+
+## Common questions
+
+**Can it read subtitles that are part of the picture?** No. It reads text subtitle tracks only. Burned-in subtitles, and image subtitles from Blu-ray (PGS) and DVD (VobSub), are not supported.
+
+**Can it create subtitles for a video that has none?** No. It extracts subtitles that are already inside the file.
+
+**Does it translate subtitles?** No. It saves them in the languages the video contains.
+
+## For developers
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): build it, test it, or add a language.
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version.
+- [docs](docs/README.md): help for each version and the design decisions.
+
+Built with Python, FastAPI, React, and FFmpeg.
+
+## License
+
+Copyright (C) 2026 Comptech-Admin. ExcerptaCue is free software under the [GNU General Public License, version 3](LICENSE). It comes with no warranty.
+
+It includes FFmpeg under the GNU LGPL version 3, and other open source parts whose licenses ship with the app.
