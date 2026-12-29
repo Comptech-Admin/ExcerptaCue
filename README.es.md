@@ -34,7 +34,7 @@ ExcerptaCue es una aplicación gratuita para Windows 11 que extrae los subtítul
 
 Es posible que Windows muestre un aviso de que protegió tu PC, porque la aplicación aún no está firmada. Elige **Más información** y luego **Ejecutar de todas formas**.
 
-La [ayuda detallada](docs/help/0.2.1/index.md) solo está en inglés por ahora.
+Más ayuda: [primeros pasos](docs/help/0.3.0/es/getting-started.md), [formatos](docs/help/0.3.0/es/formats.md), [línea de comandos](docs/help/0.3.0/es/command-line.md), [solución de problemas](docs/help/0.3.0/es/troubleshooting.md).
 
 ## Preguntas frecuentes
 

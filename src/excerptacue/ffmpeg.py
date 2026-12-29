@@ -2,7 +2,6 @@
 
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 from collections.abc import Callable
@@ -19,10 +18,25 @@ FFMPEG_DIR_ENV = "EXCERPTACUE_FFMPEG_DIR"
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
+# Only real video containers. Playlist types can point FFmpeg at other files on the computer.
+READ_ONLY_VIDEO = [
+    "-protocol_whitelist", "file",
+    "-format_whitelist", "matroska,webm,mov,mp4,avi,mpegts,mpeg,ogg,asf,flv,mxf,nut,wtv",
+]  # fmt: skip
+
+
+def _in_folders(name: str, folders: list[str | Path]) -> str | None:
+    # Not shutil.which: on Windows it looks in the current folder first, so an
+    # ffmpeg.exe placed next to someone's videos would run instead of ours.
+    file = f"{name}.exe" if os.name == "nt" else name
+    paths = (Path(folder) / file for folder in folders if Path(folder).is_absolute())
+    return next((str(path) for path in paths if path.is_file()), None)
+
+
 def find_tool(name: str) -> str:
     override = os.environ.get(FFMPEG_DIR_ENV)
     if override:
-        found = shutil.which(name, path=override)
+        found = _in_folders(name, [override])
         if not found:
             raise ExcerptaCueError(
                 "ffmpeg_missing_in_folder", tool=name, variable=FFMPEG_DIR_ENV, folder=override
@@ -30,7 +44,7 @@ def find_tool(name: str) -> str:
         return found
 
     # The packaged app carries its own copy.
-    found = shutil.which(name, path=resources.ROOT / "ffmpeg") or shutil.which(name)
+    found = _in_folders(name, [resources.ROOT / "ffmpeg", *os.get_exec_path()])
     if found:
         return found
 

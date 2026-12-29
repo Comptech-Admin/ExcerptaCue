@@ -169,7 +169,7 @@ def _extract(
     """
     # SRT is always extracted: the text formats and the empty-track check rely on it.
     subtitle_formats = {fmt.key: fmt for fmt in (FORMATS["srt"], *formats) if fmt.codec}
-    args = ["-nostdin", "-y", "-v", "error", "-protocol_whitelist", "file", "-i", str(video)]
+    args = ["-nostdin", "-y", "-v", "error", *ffmpeg.READ_ONLY_VIDEO, "-i", str(video)]
     limit = ["-t", str(limit_seconds)] if limit_seconds else []
     with tempfile.TemporaryDirectory(prefix="excerptacue-") as temp:
         outputs: dict[tuple[int, str], Path] = {}

@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from pathlib import Path
 from threading import Event
 
 import pytest
@@ -216,3 +217,21 @@ def test_read_track_matches_exported_files(media, tmp_path):
 def test_read_track_can_stop_early(media):
     assert read_track(media["mkv"], 1, limit_seconds=2)["txt"] == "Hello from ExcerptaCue\n"
     assert read_track(media["empty"], 1) == {}
+
+
+def test_programs_in_the_current_folder_are_never_run(monkeypatch, tmp_path):
+    for name in ("ffmpeg.exe", "ffprobe.exe"):
+        (tmp_path / name).write_bytes(b"planted")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PATH", ".;;" + ffmpeg_module.os.environ["PATH"])
+    for name in ("ffmpeg", "ffprobe"):
+        found = Path(ffmpeg_module.find_tool(name))
+        assert found.is_absolute() and found.parent != tmp_path
+
+
+@pytest.mark.parametrize("name", ["list.mkv", "list.mp4"])
+def test_playlists_posing_as_videos_are_refused(media, tmp_path, name):
+    shutil.copy(media["mkv"], tmp_path / "private.mkv")
+    (tmp_path / name).write_text("ffconcat version 1.0\nfile private.mkv\n")
+    with pytest.raises(ExcerptaCueError, match="Could not read this file as a video"):
+        probe(tmp_path / name)

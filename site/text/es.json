@@ -41,7 +41,7 @@
     ["¿Puede crear subtítulos para un video que no los tiene?", "No. Extrae los subtítulos que ya están dentro del archivo."],
     ["¿Traduce los subtítulos?", "No. Los guarda en los idiomas que contiene el video."]
   ],
-  "help": "La <a href=\"$repo/blob/main/docs/help/$release/index.md\" hreflang=\"en\">ayuda detallada</a> solo está en inglés por ahora.",
+  "help": "Más ayuda: <a href=\"$repo/blob/main/docs/help/$release/es/getting-started.md\">primeros pasos</a>, <a href=\"$repo/blob/main/docs/help/$release/es/formats.md\">formatos</a>, <a href=\"$repo/blob/main/docs/help/$release/es/troubleshooting.md\">solución de problemas</a>.",
   "license": "Copyright © 2026 Comptech-Admin. ExcerptaCue es software libre bajo la <a href=\"$repo/blob/main/LICENSE\" hreflang=\"en\">GNU GPL versión 3</a> (texto en inglés), sin garantía.",
   "feedback": "<a href=\"$repo/issues/new/choose\">Informa de un problema o mejora la traducción</a>"
 }

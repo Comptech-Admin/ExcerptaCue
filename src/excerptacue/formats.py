@@ -58,13 +58,18 @@ def _markdown(source: str, track: Track, cues: list[Cue]) -> str:
     return "\n".join(lines)
 
 
+def _cell(text: str) -> str:
+    # Spreadsheets run text that starts like a formula. The apostrophe makes them show it instead.
+    return f"'{text}" if text.lstrip().startswith(("=", "+", "-", "@")) else text
+
+
 def _csv(source: str, track: Track, cues: list[Cue]) -> str:
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(["number", "start", "end", "text"])
     for number, cue in enumerate(cues, start=1):
         start, end = _clock(cue.start_ms, millis=True), _clock(cue.end_ms, millis=True)
-        writer.writerow([number, start, end, cue.text])
+        writer.writerow([number, start, end, _cell(cue.text)])
     return out.getvalue()
 
 

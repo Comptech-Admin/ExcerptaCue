@@ -23,8 +23,12 @@ People outside the English-speaking world want to use ExcerptaCue. Its wording w
 
 ## Not translated yet
 
-- The help pages, the command line, headings inside exported files, and technical details from FFmpeg.
+- The command line, headings inside exported files, and technical details from FFmpeg.
 - Right-to-left languages need a mirrored layout first.
+
+## Update, 2026-12-29
+
+The help pages are translated too. Each version's help folder has a subfolder per language, and tests check that it has the same pages, examples, and layout as the English.
 
 ## Consequences
 

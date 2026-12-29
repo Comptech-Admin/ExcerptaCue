@@ -1,7 +1,7 @@
 import { marked } from "marked";
 import { type MouseEvent, useEffect, useState } from "react";
 import { api } from "./api";
-import { t } from "./i18n";
+import { currentLanguage, t } from "./i18n";
 
 /** Shows the help pages that ship with this version of the app. */
 export function Help({ onError }: { onError: (error: unknown) => void }) {
@@ -9,7 +9,7 @@ export function Help({ onError }: { onError: (error: unknown) => void }) {
   const [name, setName] = useState("index.md");
 
   useEffect(() => {
-    api.help().then(setPages, onError);
+    api.help(currentLanguage()).then(setPages, onError);
   }, [onError]);
 
   function follow(event: MouseEvent) {
@@ -30,10 +30,9 @@ export function Help({ onError }: { onError: (error: unknown) => void }) {
           </button>
         </header>
       )}
-      {t("help.english_only") && <p className="msg warn notice">{t("help.english_only")}</p>}
       <div className="scroll" key={name} onClick={follow}>
         {/* Safe to insert: these pages are part of the app, not user content. */}
-        {page && <article lang="en" dangerouslySetInnerHTML={{ __html: marked.parse(page, { async: false }) }} />}
+        {page && <article dangerouslySetInnerHTML={{ __html: marked.parse(page, { async: false }) }} />}
       </div>
     </section>
   );

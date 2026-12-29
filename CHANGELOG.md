@@ -7,6 +7,17 @@ Versioning: [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
+### Security
+- The app now runs only its own copy of FFmpeg. Before, a program named `ffmpeg.exe` or `ffprobe.exe` in the folder the app was working in could run instead. Affects 0.2.1 and earlier, so please update.
+- Playlist files posing as videos are refused, because they could make the app read other files on the computer.
+- In CSV files, a line that starts like a formula gets an apostrophe in front, so spreadsheets never run it.
+- Unused Python packaging tools are no longer included in the app.
+
+### Added
+- The help pages are available in Spanish. The app shows them in its own language.
+
 ## [0.2.1] - 2026-12-29
 
 ### Fixed

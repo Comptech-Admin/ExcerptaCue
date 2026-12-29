@@ -15,7 +15,7 @@ datas = [
 ]
 binaries = [(str(ffmpeg / f"{name}.exe"), "ffmpeg") for name in ("ffmpeg", "ffprobe")]
 binaries += [(str(dll), "ffmpeg") for dll in ffmpeg.glob("*.dll")]
-unused = ["tkinter", "PIL", "pytest", "httpx", "numpy"]
+unused = ["tkinter", "PIL", "pytest", "httpx", "numpy", "setuptools", "pkg_resources", "_distutils_hack"]
 
 gui = Analysis(
     [str(root / "packaging" / "launch_gui.py")],

@@ -30,6 +30,8 @@ export function setLanguage(code: string) {
   document.documentElement.lang = code;
 }
 
+export const currentLanguage = () => current;
+
 export function t(key: Key, params: Params = {}): string {
   const text = all[current]?.[key] ?? all.en[key];
   const chosen = typeof text === "string" ? text : plurals.select(Number(params.count)) === "one" ? text.one : text.other;

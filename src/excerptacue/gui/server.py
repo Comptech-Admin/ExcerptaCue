@@ -130,8 +130,8 @@ def create_app(
         }
 
     @api.get("/help")
-    def help_pages() -> dict[str, str]:
-        return resources.help_pages()
+    def help_pages(language: str = "en") -> dict[str, str]:
+        return resources.help_pages(language)
 
     @api.put("/settings")
     def save_settings(settings: Settings) -> Settings:

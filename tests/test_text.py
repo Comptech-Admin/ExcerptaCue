@@ -4,6 +4,8 @@ import csv
 import io
 import json
 
+import pytest
+
 from excerptacue.cues import Cue, clean_text, merge_repeats, parse_srt, strip_drawings
 from excerptacue.formats import FORMATS
 from excerptacue.probe import Track
@@ -83,3 +85,9 @@ def test_json():
     data = json.loads(render("json", Cue(1500, 2000, "日本")))
     assert data["track"] == {"number": 1, "language": "eng", "title": "Full", "codec": "subrip"}
     assert data["cues"] == [{"start": 1.5, "end": 2.0, "text": "日本"}]
+
+
+@pytest.mark.parametrize("text", ["=1+1", "+1", "-1", "@SUM(1)", " =1+1", "- Hi.\n- Hello."])
+def test_csv_never_starts_a_spreadsheet_formula(text):
+    rows = list(csv.reader(io.StringIO(render("csv", Cue(0, 1, text)))))
+    assert rows[1][3] == f"'{text}"

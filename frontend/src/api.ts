@@ -60,7 +60,7 @@ async function call<T>(method: string, path: string, body?: unknown, signal?: Ab
 
 export const api = {
   start: () => call<Start>("GET", "/start"),
-  help: () => call<Record<string, string>>("GET", "/help"),
+  help: (language: string) => call<Record<string, string>>("GET", `/help?language=${language}`),
   saveSettings: (settings: Settings) => call<Settings>("PUT", "/settings", settings),
   scan: (paths: string[], recursive: boolean) => call<Video[]>("POST", "/scan", { paths, recursive }),
   text: (path: string, track: number, preview: boolean, signal?: AbortSignal) =>

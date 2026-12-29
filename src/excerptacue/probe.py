@@ -58,7 +58,7 @@ def inspect(video: Path) -> VideoInfo:
         "ffprobe",
         [
             "-v", "error",
-            "-protocol_whitelist", "file",
+            *ffmpeg.READ_ONLY_VIDEO,
             "-select_streams", "s",
             "-show_entries",
             "format=duration:stream=index,codec_name:stream_tags=language,title"

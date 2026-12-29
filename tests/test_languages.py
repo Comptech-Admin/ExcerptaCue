@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from excerptacue import ExcerptaCueError, export, i18n
+from excerptacue import ExcerptaCueError, export, i18n, resources
 from excerptacue.gui.settings import Settings
 
 ENGLISH = i18n._texts("en")
@@ -56,3 +56,31 @@ def test_windows_language_falls_back_to_english(monkeypatch, code, expected):
     kernel = i18n.ctypes.windll.kernel32
     monkeypatch.setattr(kernel, "GetUserDefaultUILanguage", lambda: code)
     assert i18n.system_language() == expected
+
+
+def outline(page):
+    """What must match between translations: line kinds, code, and links."""
+    blocks = re.findall(r"```.*?```", page, re.S)
+    kinds = [re.match(r"\s*(#+|-|\||\d+\.|\*\*)?", line)[0] for line in page.splitlines()]
+    return blocks, kinds, re.findall(r"\]\(([^)]+)\)", page)
+
+
+@pytest.mark.parametrize("language", [code for code in i18n.LANGUAGES if code != "en"])
+def test_help_is_translated_and_matches_english(language):
+    english, translated = resources.help_pages(), resources.help_pages(language)
+    assert translated.keys() == english.keys()
+    for name, page in english.items():
+        assert translated[name] != page, name
+        assert outline(translated[name]) == outline(page), name
+
+
+def test_help_names_buttons_as_the_window_does():
+    pages, texts = resources.help_pages("es"), i18n._texts("es")
+    start, formats = pages["getting-started.md"], pages["formats.md"]
+    keys = "settings.language preview.copy preview.view preview.exported preview.only list.select list.main list.all track.unnamed page.settings"
+    assert [key for key in keys.split() if f"**{texts[key]}" not in start] == []
+    assert [key for key in texts if key.startswith("format.") and f"| {texts[key]} |" not in formats] == []
+
+
+def test_help_in_an_unknown_language_is_english():
+    assert resources.help_pages("../0.1.0") == resources.help_pages("xx") == resources.help_pages()

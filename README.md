@@ -34,7 +34,7 @@ ExcerptaCue is a free Windows 11 app that extracts the subtitles stored inside M
 
 Windows may say it "protected your PC", because the app is not signed yet. Choose **More info**, then **Run anyway**.
 
-More help: [Getting started](docs/help/0.2.1/getting-started.md), [formats](docs/help/0.2.1/formats.md), [command line](docs/help/0.2.1/command-line.md), [troubleshooting](docs/help/0.2.1/troubleshooting.md).
+More help: [Getting started](docs/help/0.3.0/getting-started.md), [formats](docs/help/0.3.0/formats.md), [command line](docs/help/0.3.0/command-line.md), [troubleshooting](docs/help/0.3.0/troubleshooting.md).
 
 ## Common questions
 

@@ -37,6 +37,7 @@ Open it from the project folder:
 - Each language is one file in `src/excerptacue/locales`, such as `es.json`. English (`en.json`) is the reference.
 - To add one, copy `en.json`, name it with the language code, and translate the text after each colon. Leave words in `{braces}` as they are.
 - Rebuild the window and run the tests. They fail if a language is missing anything.
+- Translate the help pages in the newest folder of `docs/help`, in a subfolder named with the language code, such as `es`. Keep the file names.
 - For the setup screens, add the language to `packaging/installer.iss`.
 - For the website, copy `site/text/en.json` the same way, and add a picture of the window as `docs/images/window-<code>.png`.
 
