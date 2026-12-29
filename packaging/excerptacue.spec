@@ -29,6 +29,10 @@ ffmpeg_dlls = {dll.name for dll in ffmpeg.glob("*.dll")}
 gui.binaries = [entry for entry in gui.binaries if entry[0] not in ffmpeg_dlls]
 cli = Analysis([str(root / "packaging" / "launch_cli.py")], pathex=[str(root / "src")], excludes=unused)
 
+# Leave out this project's own package details: they hold development notes and the build folder's path.
+for part in (gui, cli):
+    part.datas = [entry for entry in part.datas if not Path(entry[0]).parts[0].startswith("excerptacue-")]
+
 options = {
     "exclude_binaries": True,
     "icon": str(work / "excerptacue.ico"),

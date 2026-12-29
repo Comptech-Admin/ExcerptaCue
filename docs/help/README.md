@@ -4,6 +4,7 @@ Each version gets its own folder. A folder is a draft until its version is relea
 
 | Version | Status |
 |---|---|
+| [0.2.1](0.2.1/index.md) | Released 2026-12-29 |
 | [0.2.0](0.2.0/index.md) | Released 2026-12-29 |
 | [0.1.0](0.1.0/index.md) | Released 2026-12-24 |
 

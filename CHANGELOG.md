@@ -7,6 +7,11 @@ Versioning: [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-29
+
+### Fixed
+- The app no longer includes leftover development files. It works the same as 0.2.0.
+
 ### Added
 - A website in English and Spanish that opens in the visitor's language. Its Download button follows the latest release.
 
