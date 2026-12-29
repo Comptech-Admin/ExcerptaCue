@@ -1,43 +1,56 @@
 import type { Settings } from "./api";
+import { appLanguages, t } from "./i18n";
 
-const themes = [
-  ["dark", "Dark"],
-  ["light", "Light"],
-  ["auto", "Match This Device"],
-] as const;
+const themes = ["dark", "light", "auto"] as const;
 
-export function SettingsPage({ settings, onChange }: { settings: Settings; onChange: (update: Partial<Settings>) => void }) {
+type Props = { settings: Settings; systemLanguage: string; onChange: (update: Partial<Settings>) => void };
+
+export function SettingsPage({ settings, systemLanguage, onChange }: Props) {
+  const systemName = appLanguages.find(({ code }) => code === systemLanguage)?.name ?? systemLanguage;
   return (
     <section className="card settings">
       <fieldset>
-        <legend>Theme</legend>
-        {themes.map(([value, label]) => (
+        <legend>
+          <label htmlFor="language">{t("settings.language")}</label>
+        </legend>
+        <select id="language" value={settings.language} onChange={(event) => onChange({ language: event.target.value })}>
+          <option value="auto">{t("settings.language.auto", { language: systemName })}</option>
+          {appLanguages.map(({ code, name }) => (
+            <option key={code} value={code} lang={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </fieldset>
+      <fieldset>
+        <legend>{t("settings.theme")}</legend>
+        {themes.map((value) => (
           <label key={value}>
             <input type="radio" name="theme" checked={settings.theme === value} onChange={() => onChange({ theme: value })} />
-            {label}
+            {t(`settings.theme.${value}`)}
           </label>
         ))}
       </fieldset>
       <fieldset>
-        <legend>When a File Already Exists</legend>
+        <legend>{t("settings.exists")}</legend>
         <label>
           <input type="radio" name="exists" checked={!settings.overwrite} onChange={() => onChange({ overwrite: false })} />
-          Keep Both (adds a number)
+          {t("settings.exists.keep")}
         </label>
         <label>
           <input type="radio" name="exists" checked={settings.overwrite} onChange={() => onChange({ overwrite: true })} />
-          Replace It
+          {t("settings.exists.replace")}
         </label>
       </fieldset>
       <fieldset>
-        <legend>Folders</legend>
+        <legend>{t("settings.folders")}</legend>
         <label className="switch">
           <input
             type="checkbox"
             checked={settings.recursive}
             onChange={(event) => onChange({ recursive: event.target.checked })}
           />
-          Include Subfolders
+          {t("settings.folders.recursive")}
         </label>
       </fieldset>
     </section>

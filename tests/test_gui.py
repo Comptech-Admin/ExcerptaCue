@@ -70,7 +70,7 @@ def test_scan_folder_and_unreadable_file(app, media, tmp_path):
     (folder / "fake.mkv").write_text("not a video")
     videos = app.post("/scan", paths=[str(folder), str(folder / "mixed.mkv")]).json()
     assert [video["name"] for video in videos] == ["fake.mkv", "mixed.mkv", "talk.mp4"]
-    assert "Could not read" in videos[0]["error"]
+    assert videos[0]["error"]["key"] == "not_a_video"
     assert [track["kind"] for track in videos[1]["tracks"]] == ["image", "text"]
     assert len(app.post("/scan", paths=[str(folder)], recursive=False).json()) == 2
 
@@ -83,7 +83,10 @@ def test_text(app, media, monkeypatch):
     preview = app.post("/text", path=path, track=2, preview=True).json()
     assert (preview["texts"]["txt"], preview["shortened"]) == ("Hola de ExcerptaCue\n", True)
     missing = app.post("/text", path="nope.mkv", track=1)
-    assert (missing.status_code, missing.json()) == (400, {"error": "File not found: nope.mkv"})
+    assert (missing.status_code, missing.json()) == (
+        400,
+        {"error": {"key": "file_not_found", "params": {"path": "nope.mkv"}}},
+    )
 
 
 def test_export_continues_past_a_bad_video(app, media, tmp_path):
@@ -99,7 +102,7 @@ def test_export_continues_past_a_bad_video(app, media, tmp_path):
     status = app.http.get("/api/export").json()
     assert status["state"] == "done"
     assert [video["state"] for video in status["videos"]] == ["failed", "done"]
-    assert "No subtitle tracks" in status["videos"][0]["error"]
+    assert status["videos"][0]["error"] == {"key": "no_tracks", "params": {"name": "none.mkv"}}
     assert sorted(file.name for file in out.iterdir()) == ["talk.spa.srt", "talk.spa.txt"]
     app.post("/open-folder")
     assert app.desktop.opened == [out]
@@ -108,7 +111,7 @@ def test_export_continues_past_a_bad_video(app, media, tmp_path):
 def test_cancel_stops_the_batch(monkeypatch):
     def slow(video, formats, *, cancel, **options):
         assert cancel.wait(10)
-        raise jobs.Cancelled("Export cancelled.")
+        raise jobs.Cancelled()
 
     monkeypatch.setattr(jobs, "export", slow)
     job = ExportJob()
@@ -123,7 +126,8 @@ def test_cancel_stops_the_batch(monkeypatch):
 
 
 def test_nothing_to_export_is_explained(app):
-    assert "at least one track" in app.post("/export", videos=[], formats=["txt"]).json()["error"]
+    error = app.post("/export", videos=[], formats=["txt"]).json()["error"]
+    assert error == {"key": "nothing_chosen", "params": {}}
 
 
 def test_choose_uses_the_native_picker(app):

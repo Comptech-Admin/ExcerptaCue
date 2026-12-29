@@ -1,20 +1,10 @@
 import type { Track, Video } from "./api";
+import { compare, languageLabel, languageName, measure, t } from "./i18n";
 
 /** Which tracks to export: "main", "all", a language code, or "custom" when ticked by hand. */
 export type Choice = string;
 
 export const trackId = (video: Video, track: Track) => `${track.number}|${video.path}`;
-
-const names = new Intl.DisplayNames(["en"], { type: "language", fallback: "none" });
-
-export function languageName(code: string): string {
-  if (code === "und") return "Language Not Named";
-  try {
-    return names.of(code) ?? code;
-  } catch {
-    return code; // not a valid language code
-  }
-}
 
 export const textTracks = (video: Video) => video.tracks.filter((track) => track.kind === "text");
 
@@ -35,10 +25,10 @@ export function matching(video: Video, choice: Choice): Track[] {
 export function languages(videos: Video[]): [code: string, name: string][] {
   const byName = new Map<string, string>();
   for (const track of videos.flatMap(textTracks)) {
-    const name = languageName(track.language);
+    const name = languageLabel(track.language);
     if (!byName.has(name)) byName.set(name, track.language);
   }
-  return [...byName].map(([name, code]): [string, string] => [code, name]).sort((a, b) => a[1].localeCompare(b[1]));
+  return [...byName].map(([name, code]): [string, string] => [code, name]).sort((a, b) => compare(a[1], b[1]));
 }
 
 const codecNames: Record<string, string> = {
@@ -46,23 +36,31 @@ const codecNames: Record<string, string> = {
   srt: "SRT",
   ass: "ASS",
   ssa: "SSA",
-  mov_text: "MP4 Text",
   webvtt: "WebVTT",
 };
 
 export function typeLabel(track: Track): string {
-  if (track.kind === "image") return "Images, Not Supported";
-  return track.kind === "other" ? "Not Supported" : (codecNames[track.codec] ?? track.codec.toUpperCase());
+  if (track.kind === "image") return t("track.images");
+  if (track.kind === "other") return t("track.unsupported");
+  if (track.codec === "mov_text") return t("track.mp4_text");
+  return codecNames[track.codec] ?? track.codec.toUpperCase();
 }
-
-export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 export function details(video: Video): string {
   const seconds = Math.round(video.duration);
   const minutes = Math.round(seconds / 60);
   const length =
-    seconds < 60 ? `${seconds} sec` : minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} hr ${minutes % 60} min`;
+    seconds < 60
+      ? measure(seconds, "second")
+      : minutes < 60
+        ? measure(minutes, "minute")
+        : `${measure(Math.floor(minutes / 60), "hour")} ${measure(minutes % 60, "minute")}`;
   const megabytes = video.size / 1_000_000;
-  const size = megabytes < 0.1 ? `${Math.ceil(video.size / 1000)} KB` : megabytes >= 1000 ? `${(megabytes / 1000).toFixed(1)} GB` : `${megabytes.toFixed(megabytes < 10 ? 1 : 0)} MB`;
+  const size =
+    megabytes < 0.1
+      ? measure(Math.ceil(video.size / 1000), "kilobyte")
+      : megabytes >= 1000
+        ? measure(megabytes / 1000, "gigabyte", 1)
+        : measure(megabytes, "megabyte", megabytes < 10 ? 1 : 0);
   return seconds ? `${length}, ${size}` : size;
 }

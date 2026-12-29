@@ -16,6 +16,7 @@ from webview.dom import DOMEventHandler
 from .. import resources
 from ..engine import VIDEO_SUFFIXES
 from ..errors import ExcerptaCueError
+from ..i18n import text
 from . import settings as settings_store
 from .jobs import ExportJob
 from .server import create_app
@@ -26,8 +27,9 @@ BACKGROUND = {"dark": "#12181F", "light": "#F4F7F9"}
 class NativeWindow:
     """File pickers and Explorer, which a web page cannot open by itself."""
 
-    def __init__(self, window: webview.Window) -> None:
+    def __init__(self, window: webview.Window, language: str) -> None:
         self.window = window
+        self.language = language
 
     def choose(self, kind: str) -> list[str]:
         if kind == "videos":
@@ -35,7 +37,10 @@ class NativeWindow:
             picked = self.window.create_file_dialog(
                 webview.FileDialog.OPEN,
                 allow_multiple=True,
-                file_types=(f"Videos ({patterns})", "All files (*.*)"),
+                file_types=(
+                    f"{text('dialog.videos', self.language)} ({patterns})",
+                    f"{text('dialog.all_files', self.language)} (*.*)",
+                ),
             )
         else:
             picked = self.window.create_file_dialog(webview.FileDialog.FOLDER)
@@ -61,23 +66,31 @@ def _start_server(app) -> tuple[uvicorn.Server, int]:
     thread.start()
     while not server.started:
         if not thread.is_alive():
-            raise ExcerptaCueError("The app could not start its local server.")
+            raise ExcerptaCueError("server_failed")
         time.sleep(0.01)
     return server, listener.getsockname()[1]
 
 
 def main() -> None:
+    settings_path = settings_store.default_path()
+
+    def language() -> str:
+        return settings_store.load(settings_path).language_shown()
+
     if not (resources.UI_DIR / "index.html").is_file():
         # Started without a console, so a message box is the only way to be seen.
-        message = "The window is not built yet. In the frontend folder, run: npm run build"
+        message = text("engine.window_not_built", language())
         ctypes.windll.user32.MessageBoxW(None, message, "ExcerptaCue", 0x10)
         raise SystemExit(1)
 
     token = secrets.token_urlsafe(32)
     job = ExportJob()
-    settings_path = settings_store.default_path()
     app = create_app(
-        token, job, lambda: NativeWindow(webview.windows[0]), settings_path, resources.UI_DIR
+        token,
+        job,
+        lambda: NativeWindow(webview.windows[0], language()),
+        settings_path,
+        resources.UI_DIR,
     )
     server, port = _start_server(app)
 

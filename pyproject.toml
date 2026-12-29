@@ -26,5 +26,8 @@ version = { file = "VERSION" }
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+excerptacue = ["locales/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

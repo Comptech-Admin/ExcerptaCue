@@ -1,5 +1,6 @@
 import type { Job, Video } from "./api";
-import { type Choice, details, languageName, languages, matching, plural, trackId, typeLabel } from "./tracks";
+import { languageLabel, languageName, messageText, t } from "./i18n";
+import { type Choice, details, languages, matching, trackId, typeLabel } from "./tracks";
 
 type Props = {
   videos: Video[];
@@ -19,37 +20,40 @@ export function VideoList(props: Props) {
   const { videos, choice, job, reading } = props;
   const busy = job.state === "running";
   const finished = job.videos.filter((video) => video.state !== "waiting" && video.state !== "running").length;
-  const title = busy ? `Exporting: ${finished} of ${job.videos.length} Done` : plural(videos.length, "Video");
+  const title = busy
+    ? t("list.exporting", { done: finished, total: job.videos.length })
+    : t("list.title", { count: videos.length });
   const isLanguage = !["main", "all", "custom"].includes(choice);
   const skipped = isLanguage ? videos.filter((video) => !matching(video, choice).length).length : 0;
 
   return (
     <div className="card pane list">
       <header>
-        <h2>{reading ? "Reading Videos…" : title}</h2>
+        <h2>{reading ? t("list.reading") : title}</h2>
         <button className="small ghost" disabled={busy || reading} onClick={props.onAdd}>
-          Add
+          {t("list.add")}
         </button>
         <button className="small ghost" disabled={busy || reading} onClick={props.onClear}>
-          Clear
+          {t("list.clear")}
         </button>
       </header>
       <div className="batch">
-        <label htmlFor="choice">Select Tracks</label>
+        <label htmlFor="choice">{t("list.select")}</label>
         <select id="choice" value={choice} disabled={busy} onChange={(event) => props.onChoice(event.target.value)}>
-          <option value="main">Main Track of Each Video</option>
-          <option value="all">All Languages</option>
+          <option value="main">{t("list.main")}</option>
+          <option value="all">{t("list.all")}</option>
           {languages(videos).map(([code, name]) => (
             <option key={code} value={code}>
               {name}
             </option>
           ))}
-          <option value="custom">Custom</option>
+          <option value="custom">{t("list.custom")}</option>
         </select>
         {skipped > 0 && (
           <span className="note" role="status">
-            {plural(skipped, "video")} without{" "}
-            {choice === "und" ? "an unnamed track" : `${languageName(choice)} subtitles`} will be skipped.
+            {choice === "und"
+              ? t("list.skipped_unnamed", { count: skipped })
+              : t("list.skipped", { count: skipped, language: languageName(choice) })}
           </span>
         )}
       </div>
@@ -72,28 +76,28 @@ function VideoRow({ video, busy, ticked, shown, job, onTick, onShow }: Props & {
       {!video.error && (
         <div className="meta">
           {details(video)}
-          {video.tracks.length ? "" : ". No subtitle tracks found."}
+          {video.tracks.length ? "" : `. ${t("track.none")}`}
         </div>
       )}
-      {video.error && <div className="msg bad">{video.error}</div>}
+      {video.error && <div className="msg bad">{messageText(video.error)}</div>}
       {video.tracks.map((track) => {
         const id = trackId(video, track);
         const usable = track.kind === "text";
-        const name = languageName(track.language);
+        const name = languageLabel(track.language);
         return (
           <div key={id} className={`track${id === shown ? " shown" : ""}`}>
             <input
               type="checkbox"
-              aria-label={`Export ${name}, track ${track.number} of ${video.name}`}
+              aria-label={t("track.export", { language: name, number: track.number, video: video.name })}
               checked={ticked.has(id)}
               disabled={!usable || busy}
               onChange={(event) => onTick(id, event.target.checked)}
             />
-            <button className="pick" disabled={!usable} title="Show in preview" onClick={() => onShow(id)}>
+            <button className="pick" disabled={!usable} title={t("track.show")} onClick={() => onShow(id)}>
               {name}
               {track.title && <span> {track.title}</span>}
             </button>
-            {track.forced && <span className="pill">Forced</span>}
+            {track.forced && <span className="pill">{t("track.forced")}</span>}
             <span className="pill">{typeLabel(track)}</span>
           </div>
         );
@@ -110,10 +114,10 @@ function VideoRow({ video, busy, ticked, shown, job, onTick, onShow }: Props & {
           <div className="fill" style={{ width: `${status.progress * 100}%` }} />
         </div>
       )}
-      {status?.error && <div className="msg bad">{status.error}</div>}
-      {status?.warnings.map((warning) => (
-        <div key={warning} className="msg warn">
-          {warning}
+      {status?.error && <div className="msg bad">{messageText(status.error)}</div>}
+      {status?.warnings.map((warning, index) => (
+        <div key={index} className="msg warn">
+          {messageText(warning)}
         </div>
       ))}
     </div>

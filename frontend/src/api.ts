@@ -1,3 +1,5 @@
+import { type Key, type Message, messageText, t } from "./i18n";
+
 export type Track = {
   number: number;
   language: string;
@@ -7,9 +9,10 @@ export type Track = {
   default: boolean;
   forced: boolean;
 };
-export type Video = { path: string; name: string; size: number; duration: number; tracks: Track[]; error: string };
-export type Format = { key: string; label: string; group: "text" | "subtitles" | "data" };
+export type Video = { path: string; name: string; size: number; duration: number; tracks: Track[]; error: Message | null };
+export type Format = { key: string; group: "text" | "subtitles" | "data" };
 export type Settings = {
+  language: string;
   theme: "dark" | "light" | "auto";
   overwrite: boolean;
   recursive: boolean;
@@ -21,11 +24,25 @@ export type VideoStatus = {
   state: "waiting" | "running" | "done" | "failed" | "cancelled";
   progress: number;
   files: string[];
-  warnings: string[];
-  error: string;
+  warnings: Message[];
+  error: Message | null;
 };
 export type Job = { state: "idle" | "running" | "done" | "cancelled"; videos: VideoStatus[] };
 export type TrackText = { texts: Record<string, string>; shortened: boolean };
+
+export type Start = { version: string; formats: Format[]; settings: Settings; system_language: string };
+
+/** A problem to show the user, worded when it is shown so it follows the chosen language. */
+export class AppError extends Error {
+  constructor(readonly reason: Message | Key) {
+    super(typeof reason === "string" ? reason : reason.key);
+  }
+}
+
+export function errorText(error: unknown): string {
+  if (!(error instanceof AppError)) return t("error.unknown");
+  return typeof error.reason === "string" ? t(error.reason) : messageText(error.reason);
+}
 
 const token = new URLSearchParams(location.hash.slice(1)).get("token") ?? "";
 
@@ -37,12 +54,12 @@ async function call<T>(method: string, path: string, body?: unknown, signal?: Ab
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(data?.error ?? "Something went wrong. Please try again.");
+  if (!response.ok) throw new AppError(data?.error ?? "error.unknown");
   return data as T;
 }
 
 export const api = {
-  start: () => call<{ version: string; formats: Format[]; settings: Settings }>("GET", "/start"),
+  start: () => call<Start>("GET", "/start"),
   help: () => call<Record<string, string>>("GET", "/help"),
   saveSettings: (settings: Settings) => call<Settings>("PUT", "/settings", settings),
   scan: (paths: string[], recursive: boolean) => call<Video[]>("POST", "/scan", { paths, recursive }),

@@ -6,6 +6,7 @@ from threading import Event, Lock, Thread
 
 from ..engine import export
 from ..errors import Cancelled, ExcerptaCueError
+from ..i18n import Message
 
 
 @dataclass
@@ -15,8 +16,8 @@ class VideoStatus:
     state: str = "waiting"  # waiting, running, done, failed, or cancelled
     progress: float = 0.0
     files: list[str] = field(default_factory=list)
-    warnings: list[str] = field(default_factory=list)
-    error: str = ""
+    warnings: list[dict] = field(default_factory=list)  # as Message.to_dict() gives them
+    error: dict | None = None
 
 
 class ExportJob:
@@ -36,7 +37,7 @@ class ExportJob:
     ) -> None:
         with self._lock:
             if self._state == "running":
-                raise ExcerptaCueError("An export is already running.")
+                raise ExcerptaCueError("export_running")
             self._state = "running"
             self._cancel = Event()
             self._videos = [VideoStatus(path, tracks) for path, tracks in videos]
@@ -80,10 +81,11 @@ class ExportJob:
             except Exception as error:  # one bad video must not stop the batch
                 video.state = "failed"
                 known = isinstance(error, ExcerptaCueError)
-                video.error = str(error) if known else f"Something went wrong: {error}"
+                message = error.message if known else Message("unexpected", detail=str(error))
+                video.error = message.to_dict()
             else:
                 video.files = [str(file) for file in result.files]
-                video.warnings = result.warnings
+                video.warnings = [warning.to_dict() for warning in result.warnings]
                 video.progress = 1.0
                 video.state = "done"
         self._state = "cancelled" if self._cancel.is_set() else "done"

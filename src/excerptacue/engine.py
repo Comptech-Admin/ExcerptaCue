@@ -11,6 +11,7 @@ from . import ffmpeg
 from .cues import Cue, parse_srt, strip_drawings, strip_fonts
 from .errors import ExcerptaCueError
 from .formats import FORMATS, Format
+from .i18n import Message
 from .probe import Track, inspect
 
 VIDEO_SUFFIXES = frozenset(
@@ -22,7 +23,7 @@ VIDEO_SUFFIXES = frozenset(
 class ExportResult:
     video: Path
     files: list[Path] = field(default_factory=list)
-    warnings: list[str] = field(default_factory=list)
+    warnings: list[Message] = field(default_factory=list)
 
 
 def find_videos(folder: Path, *, recursive: bool = False) -> list[Path]:
@@ -64,15 +65,13 @@ def export(
 
     texts, damage = _extract(video, tracks, chosen_formats, on_seconds=report, cancel=cancel)
     if damage:
-        result.warnings.append(
-            f"The video has errors, so subtitles may be incomplete: {damage}"
-        )
+        result.warnings.append(Message("video_damaged", detail=damage))
     try:
         out_dir.mkdir(parents=True, exist_ok=True)
         for track in tracks:
             cues = parse_srt(texts[track.index, "srt"])
             if not cues:
-                result.warnings.append(f"Track {track.number} is empty, so it was skipped.")
+                result.warnings.append(Message("track_empty", number=track.number))
                 continue
             stem = _output_stem(video, track, all_tracks)
             for fmt in chosen_formats:
@@ -82,7 +81,7 @@ def export(
                 reserved.add(target)
                 result.files.append(target)
     except OSError as error:
-        raise ExcerptaCueError(f"Could not save to {out_dir}: {error}") from error
+        raise ExcerptaCueError("cannot_save", folder=str(out_dir), reason=str(error)) from error
     return result
 
 
@@ -110,9 +109,11 @@ def _render(
 def _pick_formats(keys: Iterable[str]) -> list[Format]:
     keys = list(dict.fromkeys(keys))
     unknown = [key for key in keys if key not in FORMATS]
-    if unknown or not keys:
-        problem = f"Unknown format: {', '.join(unknown)}." if unknown else "Choose a format."
-        raise ExcerptaCueError(f"{problem} Available: {', '.join(FORMATS)}")
+    available = ", ".join(FORMATS)
+    if unknown:
+        raise ExcerptaCueError("unknown_format", format=", ".join(unknown), available=available)
+    if not keys:
+        raise ExcerptaCueError("no_format", available=available)
     return [FORMATS[key] for key in keys]
 
 
@@ -124,11 +125,11 @@ def _pick_tracks(
     result: ExportResult,
 ) -> list[Track]:
     if not tracks:
-        raise ExcerptaCueError(f"No subtitle tracks in {video.name}.")
+        raise ExcerptaCueError("no_tracks", name=video.name)
     missing = numbers - {track.number for track in tracks}
     if missing:
         listed = ", ".join(map(str, sorted(missing)))
-        raise ExcerptaCueError(f"{video.name} has no subtitle track {listed}.")
+        raise ExcerptaCueError("no_such_track", name=video.name, numbers=listed)
 
     wanted = {language.lower() for language in languages}
     picked = [
@@ -138,23 +139,18 @@ def _pick_tracks(
         and (not wanted or track.language.lower() in wanted)
     ]
     if not picked:
-        raise ExcerptaCueError(f"No matching subtitle tracks in {video.name}.")
+        raise ExcerptaCueError("no_matching_tracks", name=video.name)
 
     for track in picked:
         if track.kind == "image":
-            result.warnings.append(
-                f"Track {track.number} is made of images, not text, so it was skipped."
-            )
+            result.warnings.append(Message("track_is_images", number=track.number))
         elif track.kind == "other":
             result.warnings.append(
-                f"Track {track.number} uses an unsupported type ({track.codec}), "
-                "so it was skipped."
+                Message("track_unsupported", number=track.number, codec=track.codec)
             )
     text_tracks = [track for track in picked if track.kind == "text"]
     if not text_tracks:
-        raise ExcerptaCueError(
-            f"No text subtitles to export in {video.name}. {' '.join(result.warnings)}"
-        )
+        raise ExcerptaCueError("no_text_tracks", name=video.name, reasons=result.warnings)
     return text_tracks
 
 
@@ -189,7 +185,7 @@ def _extract(
         problems = ffmpeg.problems(run.stderr, video)
         if run.returncode != 0 or not all(path.is_file() for path in outputs.values()):
             reason = f" ({problems[-1]})" if problems else ""
-            raise ExcerptaCueError(f"Could not extract subtitles from {video.name}{reason}")
+            raise ExcerptaCueError("cannot_extract", name=video.name, reason=reason)
         texts = {key: path.read_bytes().decode("utf-8", "replace") for key, path in outputs.items()}
 
     # Undo FFmpeg's conversion clutter. Tracks that are already SRT are left as they are.

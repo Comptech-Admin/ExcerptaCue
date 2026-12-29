@@ -7,14 +7,24 @@ from typing import Literal
 from pydantic import BaseModel, ValidationError, field_validator
 
 from ..formats import FORMATS
+from ..i18n import LANGUAGES, system_language
 
 
 class Settings(BaseModel):
+    language: str = "auto"  # "auto" follows Windows
     theme: Literal["dark", "light", "auto"] = "dark"
     overwrite: bool = False
     recursive: bool = True
     formats: list[str] = ["txt", "md"]
     out_dir: str | None = None  # None saves in each video's own folder
+
+    @field_validator("language")
+    @classmethod
+    def _known_language(cls, language: str) -> str:
+        return language if language in LANGUAGES else "auto"
+
+    def language_shown(self) -> str:
+        return system_language() if self.language == "auto" else self.language
 
     @field_validator("formats")
     @classmethod

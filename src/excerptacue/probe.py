@@ -52,7 +52,7 @@ def probe(video: Path) -> list[Track]:
 def inspect(video: Path) -> VideoInfo:
     video = Path(video).resolve()
     if not video.is_file():
-        raise ExcerptaCueError(f"File not found: {video}")
+        raise ExcerptaCueError("file_not_found", path=str(video))
 
     result = ffmpeg.run(
         "ffprobe",
@@ -70,7 +70,7 @@ def inspect(video: Path) -> VideoInfo:
     if result.returncode != 0:
         detail = ffmpeg.problems(result.stderr, video)
         reason = f" ({detail[-1]})" if detail else ""
-        raise ExcerptaCueError(f"Could not read this file as a video: {video.name}{reason}")
+        raise ExcerptaCueError("not_a_video", name=video.name, reason=reason)
 
     data = json.loads(result.stdout)
     tracks = []

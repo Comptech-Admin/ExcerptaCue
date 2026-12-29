@@ -20,6 +20,7 @@ from .. import resources
 from ..engine import find_videos, read_track
 from ..errors import ExcerptaCueError
 from ..formats import FORMATS
+from ..i18n import system_language
 from ..probe import inspect
 from . import settings as settings_store
 from .jobs import ExportJob
@@ -77,13 +78,13 @@ def _scan_one(path: Path) -> dict:
         info = inspect(path)
     except ExcerptaCueError as error:
         return {"path": str(path), "name": path.name, "size": 0, "duration": 0,
-                "tracks": [], "error": str(error)}  # fmt: skip
+                "tracks": [], "error": error.message.to_dict()}  # fmt: skip
     return {
         "path": str(info.path),
         "name": info.path.name,
         "size": info.size,
         "duration": info.duration,
-        "error": "",
+        "error": None,
         "tracks": [
             {
                 "number": track.number,
@@ -114,7 +115,7 @@ def create_app(
 
     @app.exception_handler(ExcerptaCueError)
     def show_error(request: Request, error: ExcerptaCueError) -> JSONResponse:
-        return JSONResponse({"error": str(error)}, status_code=400)
+        return JSONResponse({"error": error.message.to_dict()}, status_code=400)
 
     api = FastAPI(openapi_url=None, dependencies=[Depends(check_token)])
     api.add_exception_handler(ExcerptaCueError, show_error)
@@ -123,9 +124,8 @@ def create_app(
     def start() -> dict:
         return {
             "version": resources.app_version(),
-            "formats": [
-                {"key": fmt.key, "label": fmt.label, "group": fmt.group} for fmt in FORMATS.values()
-            ],
+            "formats": [{"key": fmt.key, "group": fmt.group} for fmt in FORMATS.values()],
+            "system_language": system_language(),
             "settings": settings_store.load(settings_path),
         }
 
@@ -152,7 +152,7 @@ def create_app(
         try:
             modified = Path(request.path).stat().st_mtime_ns
         except OSError:
-            raise ExcerptaCueError(f"File not found: {request.path}") from None
+            raise ExcerptaCueError("file_not_found", path=request.path) from None
         texts, shortened = _texts(request.path, modified, request.track, request.preview)
         return {"texts": texts, "shortened": shortened}
 
@@ -160,7 +160,7 @@ def create_app(
     def start_export(request: ExportRequest) -> dict:
         videos = [(video.path, video.tracks) for video in request.videos if video.tracks]
         if not videos or not request.formats:
-            raise ExcerptaCueError("Choose at least one track and one format.")
+            raise ExcerptaCueError("nothing_chosen")
         job.start(videos, request.formats, request.out_dir, request.overwrite)
         return job.status()
 
@@ -177,7 +177,7 @@ def create_app(
     def open_folder() -> None:
         folder = job.saved_folder()
         if not folder or not folder.is_dir():
-            raise ExcerptaCueError("That folder is no longer there.")
+            raise ExcerptaCueError("folder_gone")
         get_desktop().open_folder(folder)
 
     @api.post("/choose")

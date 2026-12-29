@@ -9,6 +9,7 @@ ffmpeg = Path(os.environ["EXCERPTACUE_BUNDLE_FFMPEG"])
 datas = [
     (str(root / "VERSION"), "."),
     (str(root / "docs" / "help"), "docs/help"),
+    (str(root / "src" / "excerptacue" / "locales"), "excerptacue/locales"),
     (str(root / "frontend" / "dist"), "frontend/dist"),
     (str(work / "licenses"), "licenses"),
 ]

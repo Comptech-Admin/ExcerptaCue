@@ -69,7 +69,7 @@ def _export(args: argparse.Namespace) -> int:
     # The same video can be named directly and again through its folder.
     videos = list(dict.fromkeys(video.resolve() for video in videos))
     if not videos:
-        raise ExcerptaCueError("No videos found.")
+        raise ExcerptaCueError("no_videos")
 
     failures = 0
     reserved: set[Path] = set()

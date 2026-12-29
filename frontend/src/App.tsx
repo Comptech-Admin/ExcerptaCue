@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, type Format, type Job, type Settings, type Video } from "./api";
+import { api, errorText, type Format, type Job, type Settings, type Video } from "./api";
 import { ExportBar } from "./ExportBar";
 import { Help } from "./Help";
+import { setLanguage, t } from "./i18n";
 import { Preview } from "./Preview";
 import { SettingsPage } from "./SettingsPage";
-import { type Choice, matching, plural, trackId } from "./tracks";
+import { type Choice, matching, trackId } from "./tracks";
 import { VideoList } from "./VideoList";
 
 type Page = "extract" | "settings" | "help";
 const IDLE: Job = { state: "idle", videos: [] };
 
-const titles: Record<Page, string> = { extract: "Extract Subtitles", settings: "Settings", help: "Help" };
-
 export function App() {
   const [page, setPage] = useState<Page>("extract");
   const [version, setVersion] = useState("");
+  const [systemLanguage, setSystemLanguage] = useState("en");
   const [formats, setFormats] = useState<Format[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [videos, setVideos] = useState<Video[]>([]);
@@ -28,11 +28,12 @@ export function App() {
   const [toast, setToast] = useState("");
 
   const busy = job.state === "running";
-  const say = useCallback((message: unknown) => setToast(message instanceof Error ? message.message : String(message)), []);
+  const say = useCallback((message: unknown) => setToast(typeof message === "string" ? message : errorText(message)), []);
 
   useEffect(() => {
     api.start().then((start) => {
       setVersion(start.version);
+      setSystemLanguage(start.system_language);
       setFormats(start.formats);
       setSettings(start.settings);
       setView(start.settings.formats[0] ?? "txt");
@@ -88,7 +89,7 @@ export function App() {
       const known = new Set(videos.map((video) => video.path));
       const added = found.filter((video) => !known.has(video.path));
       if (!added.length) {
-        say(found.length ? "Those videos are already in the list." : "No videos found there.");
+        say(found.length ? t("list.already_added") : t("list.none_found"));
         return;
       }
       const list = [...videos, ...added];
@@ -180,42 +181,41 @@ export function App() {
     api.startExport(chosen, settings).then(setJob, say);
   }
 
+  if (settings) setLanguage(settings.language === "auto" ? systemLanguage : settings.language);
   if (!settings) return toast ? <div className="msg bad fatal">{toast}</div> : null;
 
   const subtitle = {
-    extract: videos.length
-      ? "Tick the tracks you want, choose formats, then export."
-      : "Turn the subtitles inside your videos into text you can use.",
-    settings: "Saved on this computer.",
-    help: `For version ${version}.`,
+    extract: t(videos.length ? "page.extract.ready" : "page.extract.start"),
+    settings: t("page.settings.note"),
+    help: t("page.help.note", { version }),
   }[page];
 
   return (
     <div className={`shell${dragging ? " dragging" : ""}`}>
       <nav className="side">
         <div className="brand">
-          ExcerptaCue<span>Subtitle Tool</span>
+          ExcerptaCue<span>{t("app.tagline")}</span>
         </div>
         {(["extract", "settings"] as const).map((key) => (
           <button key={key} className={`nav${page === key ? " active" : ""}`} onClick={() => setPage(key)}>
-            {key === "extract" ? "Extract" : "Settings"}
+            {t(`nav.${key}`)}
           </button>
         ))}
-        <div className="version">Version {version}</div>
+        <div className="version">{t("app.version", { version })}</div>
       </nav>
 
       <main>
         <div className="head">
           <div>
-            <h1>{titles[page]}</h1>
+            <h1>{t(`page.${page}`)}</h1>
             <p className="sub">{subtitle}</p>
           </div>
-          <button className="ghost round" aria-label="Help" title="Help" onClick={() => setPage("help")}>
+          <button className="ghost round" aria-label={t("nav.help")} title={t("nav.help")} onClick={() => setPage("help")}>
             ?
           </button>
         </div>
 
-        {page === "settings" && <SettingsPage settings={settings} onChange={change} />}
+        {page === "settings" && <SettingsPage settings={settings} systemLanguage={systemLanguage} onChange={change} />}
         {page === "help" && <Help onError={say} />}
         {page === "extract" && !videos.length && <Start reading={reading} onChoose={choose} />}
         {page === "extract" && videos.length > 0 && (
@@ -284,14 +284,14 @@ function Start({ reading, onChoose }: { reading: boolean; onChoose: (kind: "vide
         <rect x="6" y="10" width="52" height="36" rx="7" />
         <path d="M16 36h12M34 36h14M32 46v12M25 52l7 7 7-7" />
       </svg>
-      <h2>{reading ? "Reading Your Videos…" : "Drop Videos or a Folder Here"}</h2>
-      <p>ExcerptaCue finds the subtitles stored inside and saves them as text. Your videos are never changed.</p>
+      <h2>{t(reading ? "start.reading" : "start.title")}</h2>
+      <p>{t("start.body")}</p>
       <div className="row">
         <button disabled={reading} onClick={() => onChoose("videos")}>
-          Choose Videos
+          {t("start.videos")}
         </button>
         <button className="ghost" disabled={reading} onClick={() => onChoose("folder")}>
-          Choose Folder
+          {t("start.folder")}
         </button>
       </div>
     </section>
@@ -303,11 +303,11 @@ function Result({ job, onOpen, onStartOver }: { job: Job; onOpen: () => void; on
   const failed = job.videos.filter((video) => video.state === "failed").length;
   const warned = job.videos.filter((video) => video.warnings.length).length;
   const parts = [
-    job.state === "cancelled" ? "Export cancelled." : "",
-    saved ? `Saved ${plural(saved, "file")}.` : "No files were saved.",
-    failed ? `${plural(failed, "video")} had a problem.` : "",
-    warned ? `${plural(warned, "video")} had a warning.` : "",
-    failed || warned ? "See the list below." : "",
+    job.state === "cancelled" ? t("result.cancelled") : "",
+    saved ? t("result.saved", { count: saved }) : t("result.none"),
+    failed ? t("result.failed", { count: failed }) : "",
+    warned ? t("result.warned", { count: warned }) : "",
+    failed || warned ? t("result.see_list") : "",
   ];
   const tone = failed ? "bad" : saved && !warned && job.state === "done" ? "ok" : "warn";
   return (
@@ -315,11 +315,11 @@ function Result({ job, onOpen, onStartOver }: { job: Job; onOpen: () => void; on
       <span>{parts.filter(Boolean).join(" ")}</span>
       {saved > 0 && (
         <button className="small" onClick={onOpen}>
-          Open Folder
+          {t("result.open")}
         </button>
       )}
       <button className="small ghost" onClick={onStartOver}>
-        Start Over
+        {t("result.start_over")}
       </button>
     </div>
   );

@@ -24,7 +24,9 @@ def find_tool(name: str) -> str:
     if override:
         found = shutil.which(name, path=override)
         if not found:
-            raise ExcerptaCueError(f"{name} was not found in {FFMPEG_DIR_ENV}: {override}")
+            raise ExcerptaCueError(
+                "ffmpeg_missing_in_folder", tool=name, variable=FFMPEG_DIR_ENV, folder=override
+            )
         return found
 
     # The packaged app carries its own copy.
@@ -40,9 +42,7 @@ def find_tool(name: str) -> str:
         if matches:
             return str(matches[-1])
 
-    raise ExcerptaCueError(
-        f"{name} was not found. Install FFmpeg with: winget install Gyan.FFmpeg"
-    )
+    raise ExcerptaCueError("ffmpeg_missing", tool=name)
 
 
 def problems(stderr: str, video: Path) -> list[str]:
@@ -94,7 +94,7 @@ def run_with_progress(
         reader.join()
         process.stdout.close()
         if cancel.is_set():
-            raise Cancelled("Export cancelled.")
+            raise Cancelled()
         errors.seek(0)
         stderr = errors.read().decode("utf-8", "replace")
     return subprocess.CompletedProcess(process.args, process.returncode, "", stderr)

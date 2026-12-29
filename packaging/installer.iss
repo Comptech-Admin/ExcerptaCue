@@ -18,6 +18,7 @@ OutputBaseFilename=ExcerptaCue-{#Version}-Setup
 SetupIconFile=..\build\excerptacue.ico
 UninstallDisplayIcon={app}\ExcerptaCue.exe
 WizardStyle=modern
+ShowLanguageDialog=auto
 ; ffmpeg.exe and ffprobe.exe are nearly identical. A dictionary larger than one of
 ; them lets the second one compress to almost nothing.
 Compression=lzma2/fast
@@ -26,8 +27,13 @@ LZMAUseSeparateProcess=yes
 SolidCompression=yes
 CloseApplications=yes
 
+; Setup follows the Windows language, and asks only when it has no match.
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+
 [Tasks]
-Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 
 [InstallDelete]
 ; Clears files left by an older version. Settings live elsewhere and are kept.
@@ -41,4 +47,4 @@ Name: "{autoprograms}\ExcerptaCue"; Filename: "{app}\ExcerptaCue.exe"
 Name: "{autodesktop}\ExcerptaCue"; Filename: "{app}\ExcerptaCue.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\ExcerptaCue.exe"; Description: "Open ExcerptaCue"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\ExcerptaCue.exe"; Description: "{cm:LaunchProgram,ExcerptaCue}"; Flags: nowait postinstall skipifsilent

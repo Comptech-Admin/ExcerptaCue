@@ -4,6 +4,7 @@ Each version gets its own folder. A folder is a draft until its version is relea
 
 | Version | Status |
 |---|---|
+| [0.2.0](0.2.0/index.md) | Draft |
 | [0.1.0](0.1.0/index.md) | Released 2026-12-24 |
 
 The app shows the folder that matches its own version, so these pages are also its in-app help.

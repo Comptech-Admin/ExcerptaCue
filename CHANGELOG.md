@@ -7,6 +7,14 @@ Versioning: [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 
 ## [Unreleased]
 
+### Added
+- The window and setup are available in Spanish as well as English.
+- A Language setting. By default the app follows the Windows language.
+- ADR-0005: how languages work (proposed).
+
+### Changed
+- File sizes and lengths are written the way the chosen language writes them.
+
 ## [0.1.0] - 2026-12-24
 
 First working version.

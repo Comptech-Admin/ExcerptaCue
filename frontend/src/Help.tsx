@@ -1,6 +1,7 @@
 import { marked } from "marked";
 import { type MouseEvent, useEffect, useState } from "react";
 import { api } from "./api";
+import { t } from "./i18n";
 
 /** Shows the help pages that ship with this version of the app. */
 export function Help({ onError }: { onError: (error: unknown) => void }) {
@@ -25,13 +26,14 @@ export function Help({ onError }: { onError: (error: unknown) => void }) {
       {name !== "index.md" && (
         <header>
           <button className="small ghost" onClick={() => setName("index.md")}>
-            All Help Topics
+            {t("help.all")}
           </button>
         </header>
       )}
+      {t("help.english_only") && <p className="msg warn notice">{t("help.english_only")}</p>}
       <div className="scroll" key={name} onClick={follow}>
         {/* Safe to insert: these pages are part of the app, not user content. */}
-        {page && <article dangerouslySetInnerHTML={{ __html: marked.parse(page, { async: false }) }} />}
+        {page && <article lang="en" dangerouslySetInnerHTML={{ __html: marked.parse(page, { async: false }) }} />}
       </div>
     </section>
   );

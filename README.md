@@ -30,6 +30,13 @@ Open it from the project folder:
 .\.venv\Scripts\excerptacue-gui
 ```
 
+### Add or change a language
+
+- Each language is one file in `src/excerptacue/locales`, such as `es.json`. English (`en.json`) is the reference.
+- To add one, copy `en.json`, name it with the language code, and translate the text after each colon. Leave words in `{braces}` as they are.
+- Rebuild the window and run the tests. They fail if a language is missing anything.
+- For the setup screens, add the language to `packaging/installer.iss`.
+
 ### Package it
 
 ```powershell
