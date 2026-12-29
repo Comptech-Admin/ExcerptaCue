@@ -3,23 +3,47 @@
     python site/build.py
 
 English is the root page and sends first-time visitors to their own language.
-Needs only Python. After publishing a release, change RELEASE.
+The version, size, and download link come from the latest published release on GitHub.
+Needs only Python and an internet connection.
 """
 
 import json
+import os
 import shutil
+from dataclasses import dataclass
 from datetime import date
 from html import escape
 from pathlib import Path
 from string import Template
-
-RELEASE, SIZE_MB = "0.2.0", 65
+from urllib.request import Request, urlopen
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent
-REPO = "https://github.com/Comptech-Admin/ExcerptaCue"
+PROJECT = "Comptech-Admin/ExcerptaCue"
+REPO = f"https://github.com/{PROJECT}"
 URL = "https://comptech-admin.github.io/ExcerptaCue/"
-SETUP = f"{REPO}/releases/download/v{RELEASE}/ExcerptaCue-{RELEASE}-Setup.exe"
+
+
+@dataclass(frozen=True)
+class Release:
+    version: str
+    size_mb: int
+    setup: str
+
+
+def read_release(data: dict) -> Release:
+    # A release without exactly one setup file stops the build, so the live site keeps its old link.
+    [setup] = [asset for asset in data["assets"] if asset["name"].endswith("-Setup.exe")]
+    version = data["tag_name"].removeprefix("v")
+    return Release(version, round(setup["size"] / 1_000_000), setup["browser_download_url"])
+
+
+def latest_release() -> Release:
+    request = Request(f"https://api.github.com/repos/{PROJECT}/releases/latest")
+    if token := os.environ.get("GITHUB_TOKEN"):
+        request.add_header("Authorization", f"Bearer {token}")
+    with urlopen(request, timeout=30) as response:
+        return read_release(json.load(response))
 
 
 def load() -> dict[str, dict]:
@@ -31,7 +55,7 @@ def address(code: str) -> str:
     return URL if code == "en" else f"{URL}{code}/"
 
 
-def page(code: str, languages: dict[str, dict]) -> str:
+def page(code: str, languages: dict[str, dict], release: Release) -> str:
     text = languages[code]
     base = "" if code == "en" else "../"
     links = "".join(
@@ -57,8 +81,8 @@ def page(code: str, languages: dict[str, dict]) -> str:
         "screenshot": f"{URL}window-{code}.png",
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Windows 11",
-        "softwareVersion": RELEASE,
-        "downloadUrl": SETUP,
+        "softwareVersion": release.version,
+        "downloadUrl": release.setup,
         "license": f"{REPO}/blob/main/LICENSE",
         "inLanguage": list(languages),
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -70,12 +94,13 @@ def page(code: str, languages: dict[str, dict]) -> str:
         "address": address(code),
         "url": URL,
         "repo": REPO,
-        "setup": SETUP,
+        "setup": release.setup,
+        "release": release.version,
+        "size": release.size_mb,
         "links": links,
         "menu": menu,
         "redirect": redirect,
         "app": json.dumps(app, ensure_ascii=False).replace("<", "\\u003c"),
-        "facts": Template(text["facts"]).substitute(release=RELEASE, size=SIZE_MB),
         "steps": "".join(f"<li>{step}</li>" for step in text["steps"]),
         "features": "".join(
             f"<div><dt>{title}</dt><dd>{body}</dd></div>" for title, body in text["features"]
@@ -94,14 +119,14 @@ def page(code: str, languages: dict[str, dict]) -> str:
     return Template(template.substitute(values)).substitute(values)
 
 
-def build(out: Path) -> None:
+def build(out: Path, release: Release) -> None:
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     languages = load()
     for code in languages:
         folder = out if code == "en" else out / code
         folder.mkdir(exist_ok=True)
-        (folder / "index.html").write_text(page(code, languages), "utf-8")
+        (folder / "index.html").write_text(page(code, languages, release), "utf-8")
         shutil.copy(ROOT / f"docs/images/window-{code}.png", out)
     for file in (
         HERE / "style.css",
@@ -123,5 +148,6 @@ def build(out: Path) -> None:
 
 
 if __name__ == "__main__":
-    build(ROOT / "build/site")
-    print("Built build/site")
+    newest = latest_release()
+    build(ROOT / "build/site", newest)
+    print(f"Built build/site for version {newest.version}")

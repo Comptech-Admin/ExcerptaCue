@@ -57,4 +57,6 @@ The [website](https://comptech-admin.github.io/ExcerptaCue/) is made from `site`
 .\.venv\Scripts\python site\build.py
 ```
 
-This makes the pages in `build\site`. GitHub publishes them after each change on `main`. After publishing a new release, update `RELEASE` and `SIZE_MB` in `site/build.py`, and the help links in `site/text`.
+This makes the pages in `build\site`. GitHub publishes them after each website change on `main`, and after each new release.
+
+The Download button, version, file size, and help links always follow the latest published release. Attach the setup file before publishing a release: without it, the website keeps the previous download.

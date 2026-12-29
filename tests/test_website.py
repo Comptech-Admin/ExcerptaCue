@@ -16,6 +16,12 @@ spec = importlib.util.spec_from_file_location("site_build", ROOT / "site/build.p
 site = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(site)
 LANGUAGES = site.load()
+SETUP = {
+    "name": "ExcerptaCue-9.8.7-Setup.exe",
+    "size": 70_900_000,
+    "browser_download_url": "https://example.test/ExcerptaCue-9.8.7-Setup.exe",
+}
+PUBLISHED = {"tag_name": "v9.8.7", "assets": [{"name": "notes.txt"}, SETUP]}
 
 
 def shape(value):
@@ -44,11 +50,19 @@ def test_samples_are_what_the_app_writes(code):
 
 
 def test_built_pages_link_only_to_files_that_exist(tmp_path):
-    site.build(tmp_path / "out")
+    release = site.read_release(PUBLISHED)
+    site.build(tmp_path / "out", release)
     for code in LANGUAGES:
         folder = tmp_path / "out" / ("" if code == "en" else code)
         html = (folder / "index.html").read_text("utf-8")
         assert f'<html lang="{code}">' in html and "$" not in html
+        assert html.count(f'href="{release.setup}"') == 2
+        assert "9.8.7" in html and "71 MB" in html
         for link in re.findall(r'(?:href|src)="(?!https?:)([^"]+)"', html):
             target = folder / link
             assert target.is_file() or (target / "index.html").is_file(), link
+
+
+def test_release_without_a_setup_file_stops_the_build():
+    with pytest.raises(ValueError):
+        site.read_release({"tag_name": "v9.8.7", "assets": []})

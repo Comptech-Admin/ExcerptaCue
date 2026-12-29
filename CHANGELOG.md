@@ -8,7 +8,7 @@ Versioning: [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 ## [Unreleased]
 
 ### Added
-- A website in English and Spanish that opens in the visitor's language.
+- A website in English and Spanish that opens in the visitor's language. Its Download button follows the latest release.
 
 ## [0.2.0] - 2026-12-29
 

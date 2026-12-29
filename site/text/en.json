@@ -41,7 +41,7 @@
     ["Can it create subtitles for a video that has none?", "No. It extracts subtitles that are already inside the file."],
     ["Does it translate subtitles?", "No. It saves them in the languages the video contains."]
   ],
-  "help": "More help: <a href=\"$repo/blob/main/docs/help/0.2.0/getting-started.md\">getting started</a>, <a href=\"$repo/blob/main/docs/help/0.2.0/formats.md\">formats</a>, <a href=\"$repo/blob/main/docs/help/0.2.0/troubleshooting.md\">troubleshooting</a>.",
+  "help": "More help: <a href=\"$repo/blob/main/docs/help/$release/getting-started.md\">getting started</a>, <a href=\"$repo/blob/main/docs/help/$release/formats.md\">formats</a>, <a href=\"$repo/blob/main/docs/help/$release/troubleshooting.md\">troubleshooting</a>.",
   "license": "Copyright © 2026 Comptech-Admin. ExcerptaCue is free software under the <a href=\"$repo/blob/main/LICENSE\">GNU GPL version 3</a>, with no warranty.",
   "feedback": "<a href=\"$repo/issues/new/choose\">Report a problem or suggest a translation</a>"
 }
