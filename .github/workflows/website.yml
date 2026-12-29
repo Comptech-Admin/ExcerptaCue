@@ -6,6 +6,8 @@ on:
     paths: [site/**, docs/images/**, frontend/src/fonts/**, .github/workflows/website.yml]
   release:
     types: [released, edited, deleted, unpublished]
+  schedule:
+    - cron: "17 9 * * *" # daily, in case a release did not start it
   workflow_dispatch:
 
 permissions: {}
