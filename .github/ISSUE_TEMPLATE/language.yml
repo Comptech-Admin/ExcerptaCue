@@ -4,9 +4,9 @@ labels: [enhancement]
 body:
   - type: input
     id: language
-    attributes: { label: Language / Idioma }
+    attributes: { label: "Language / Idioma" }
     validations: { required: true }
   - type: textarea
     id: change
-    attributes: { label: What should change? / ¿Qué debería cambiar? }
+    attributes: { label: "What should change? / ¿Qué debería cambiar?" }
     validations: { required: true }
